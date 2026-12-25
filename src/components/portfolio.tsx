@@ -174,7 +174,7 @@ export function Portfolio() {
         </section>
 
         {/* ------------------------------------------------ Projects */}
-        <div id="projects">
+        <div id="projects" className="max-[900px]:scroll-mt-16">
           <HorizontalScroll
             key={lensKey}
             count={shown.length}
@@ -182,7 +182,22 @@ export function Portfolio() {
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <h2 className="text-4xl font-semibold tracking-tighter md:text-5xl">Selected work.</h2>
-                  <p className="mt-3 max-w-xl text-lg text-muted-foreground">Each project, with the result it measured.</p>
+                  <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[15px]">
+                    <span className="text-muted-foreground">MSU XAI paper</span>
+                    <a
+                      href="/research/phishing-url-detection.pdf"
+                      className="font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-current"
+                    >
+                      Phishing URL Detection with Uncertain Training Labels (PDF)
+                    </a>
+                    <a
+                      href="https://phishing-fieldnotes-patrick-selby.pescybers.chatgpt.site/paper"
+                      aria-label="Read the MSU XAI paper as a web page"
+                      className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                    >
+                      Web version
+                    </a>
+                  </p>
                 </div>
                 <span className="text-sm text-muted-foreground">{shown.length} projects · keep scrolling</span>
               </div>
@@ -257,8 +272,8 @@ export function Portfolio() {
 
         {/* --------------------------------------------------- About */}
         <section id="about" className="bg-white py-24">
-          <div className="mx-auto grid max-w-5xl items-center gap-12 px-5 md:grid-cols-[320px_1fr]">
-            <Reveal>
+          <div className="about-grid mx-auto grid max-w-5xl items-center gap-12 px-5 md:grid-cols-[320px_1fr]">
+            <Reveal className="about-portrait">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/about_avatar.webp"
