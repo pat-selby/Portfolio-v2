@@ -26,7 +26,7 @@ export const lenses: Record<
     headline: ["I build the tools", "I wish I had."],
     sub: "I’m a computer science student at Grambling State. I build tools that save people time, and I’m learning how AI can help developers catch security problems early.",
     resume: "/resume/patrick-selby-resume-swe.pdf",
-    projects: ["uniqr", "packetshield", "scansafe", "kairo", "cloudcampus", "risk", "linux-ir"],
+    projects: ["casebook", "uniqr", "release-trust", "packetshield", "scansafe", "kairo", "cloudcampus", "risk", "linux-ir"],
     skills: [
       { group: "Languages", items: ["Python", "C++20", "TypeScript", "SQL", "Bash", "Kotlin"] },
       { group: "Security", items: ["MITRE ATT&CK", "Log correlation", "STRIDE", "Wireshark", "HMAC", "TLS/mTLS"] },
@@ -38,7 +38,7 @@ export const lenses: Record<
     headline: ["I want to know", "what’s in that link."],
     sub: "With ScanSafe, I built a way to check where a QR code leads before opening it. Now I’m studying what phishing detectors learn from the links we label.",
     resume: "/resume/patrick-selby-resume-cyber.pdf",
-    projects: ["scansafe", "cloudcampus", "linux-ir", "risk"],
+    projects: ["casebook", "scansafe", "release-trust", "cloudcampus", "linux-ir", "risk"],
     skills: [
       { group: "Security", items: ["MITRE ATT&CK", "Log correlation", "Incident triage", "STRIDE", "Isolation Forest", "Runbooks"] },
       { group: "Network & crypto", items: ["Wireshark", "MQTT", "HMAC", "TLS/mTLS", "Per-device certificates"] },
@@ -50,7 +50,7 @@ export const lenses: Record<
     headline: ["I make everyday", "tasks easier."],
     sub: "I made UniQR so I could read a QR code without reaching for my phone. With CloudCampus, I used OCR to spare someone the work of retyping a document.",
     resume: "/resume/patrick-selby-resume-swe.pdf",
-    projects: ["uniqr", "packetshield", "cloudcampus", "kairo"],
+    projects: ["release-trust", "uniqr", "casebook", "packetshield", "cloudcampus", "kairo"],
     skills: [
       { group: "Languages", items: ["Python", "C++20", "TypeScript", "SQL"] },
       { group: "Apps & data", items: ["React", "PostgreSQL", "OpenCV"] },
@@ -73,6 +73,24 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  {
+    id: "casebook",
+    title: "CloudTrail Casebook",
+    stack: "Python · SQLite · AWS CloudTrail",
+    summary: "Did an AWS permission change go through after someone was denied? I built Casebook so an analyst can follow the attempts in order.",
+    result: "Each finding points back to the audit events that support it.",
+    href: "https://github.com/pat-selby/cloudtrail-casebook",
+    hrefLabel: "Code and sample case",
+  },
+  {
+    id: "release-trust",
+    title: "Release Trust Check",
+    stack: "Python · Software supply chain",
+    summary: "A file can have a valid signature and still come from the wrong branch. I built an offline check for developers deciding what to ship.",
+    result: "It checks the file and its signed build record against the release team’s approval.",
+    href: "https://github.com/pat-selby/release-trust-check",
+    hrefLabel: "Code and demo",
+  },
   {
     id: "uniqr",
     title: "UniQR",

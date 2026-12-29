@@ -5,15 +5,15 @@ export function LearningNotes() {
     <section
       id="notes"
       aria-labelledby="learning-notes-heading"
-      className="scroll-mt-14 border-y border-border bg-[#f3f6fa] py-16 text-foreground sm:py-20"
+      className="scroll-mt-14 border-y border-border bg-[#f5f8ff] py-16 text-foreground sm:py-20"
     >
       <div className="mx-auto grid max-w-6xl gap-9 px-5 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] md:gap-14">
         <div>
           <h2 id="learning-notes-heading" className="text-4xl font-semibold tracking-tighter md:text-5xl">
-            Learning notes.
+            Research.
           </h2>
           <p className="mt-4 max-w-[32ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
-            I’m learning how to build and test AI systems. I write down the parts I want to remember for the next project.
+            I study how machine learning models recognize phishing links. One question shaped how I tested mine at Mississippi State.
           </p>
         </div>
 

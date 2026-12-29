@@ -1,106 +1,218 @@
-import { ArrowUpRight } from "lucide-react";
+"use client";
 
-const chapters = [
+import { ArrowDown, ArrowUpRight, RotateCcw } from "lucide-react";
+import { useLenis } from "lenis/react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+
+import { StoryVisual, type StoryScene } from "./story-visual";
+import styles from "./experience-story.module.css";
+
+type Chapter = {
+  scene: StoryScene;
+  label: string;
+  place: string;
+  period: string;
+  title: string;
+  story: string;
+  link?: { label: string; href: string };
+  detail?: string;
+};
+
+const chapters: Chapter[] = [
   {
-    period: "Spring 2026",
-    place: "Grambling State AIoT Lab",
-    title: "Checking a link before opening it",
-    story: "I built ScanSafe to check the link behind a QR code. My 28-link test showed where the rules fell short. They caught most ordinary phishing links and missed most of the more sophisticated ones.",
+    scene: "scansafe", label: "ScanSafe", place: "Grambling State AIoT Lab", period: "Spring 2026",
+    title: "Where does this code lead?",
+    story: "I built ScanSafe to check the link behind a QR code before opening it. Testing 28 URLs showed me where my rules fell short. They caught most ordinary phishing links and missed most of the more sophisticated ones.",
+    link: { label: "See ScanSafe", href: "https://github.com/pat-selby/scan-safe" },
   },
   {
-    period: "Summer 2026",
-    place: "AI4ALL Ignite",
-    title: "Looking at the fraud we missed",
-    story: "I built a random forest for our four-person fraud detection team. We chose another model, XGBoost, because it caught more of the fraudulent transactions.",
+    scene: "fraud", label: "AI4ALL", place: "AI4ALL Ignite", period: "Summer 2026",
+    title: "The fraud we missed.",
+    story: "At AI4ALL, I built the random forest for our four-person fraud detection team. We ended up choosing XGBoost. It caught more of the fraudulent transactions, and those missed cases mattered to us.",
   },
   {
-    period: "Since August 2026",
-    place: "Grambling State University",
-    title: "Giving a model sources to work with",
-    story: "I’m part of a five-person study on language models for security work. I’m building the pipeline that retrieves current threat intelligence and working on how we evaluate the answers.",
+    scene: "retrieval", label: "Retrieval", place: "Grambling State University", period: "Since August 2026",
+    title: "Where did that answer come from?",
+    story: "I’m part of a five-person study on language models for security work. I’m building the pipeline that retrieves current threat intelligence, and I’m working on how we evaluate the answers.",
   },
   {
-    period: "At my desk now",
-    place: "OpenBot",
-    href: "https://github.com/openbot-hub/openbot",
-    title: "Working with AI outside the lab",
-    story: "I use OpenBot to give tasks to AI assistants and review their work in one place. I’m still learning which tasks I can hand off and which ones need a closer look.",
+    scene: "phishing", label: "MSU XAI", place: "Mississippi State University", period: "XAI program",
+    title: "What did the cutoff hide?",
+    story: "I hid half the phishing labels during training. At the same 0.5 cutoff, positive-unlabeled learning caught 41.3% of phishing links on held-out domains. Supervised learning caught 2.4%.",
+    detail: "When I tuned each model’s cutoff on labeled validation data, the gap in mean test F1 fell from 0.484 to 0.0047.",
+    link: { label: "Read my research paper (PDF)", href: "/research/phishing-url-detection.pdf" },
+  },
+  {
+    scene: "casebook", label: "Casebook", place: "CloudTrail Casebook", period: "December 2026",
+    title: "When did the access change?",
+    story: "I built CloudTrail Casebook so a reviewer can follow an AWS access change back to the events behind it. In my sample case, a request to attach a policy fails twice. Six minutes after the second denial, it succeeds.",
+    link: { label: "Open the sample case", href: "https://github.com/pat-selby/cloudtrail-casebook" },
   },
 ];
 
-const recallResults = [
-  { method: "Positive-unlabeled learning", percent: 41.3 },
-  { method: "Supervised learning", percent: 2.4 },
-];
+const lastChapter = chapters.length - 1;
+
+function ChapterLink({ link }: { link: NonNullable<Chapter["link"]> }) {
+  return <a className={styles.chapterLink} href={link.href}>{link.label} <ArrowUpRight size={15} aria-hidden="true" /></a>;
+}
 
 export function ExperienceStory() {
+  const [active, setActive] = useState(0);
+  const [pinned, setPinned] = useState(false);
+  const [take, setTake] = useState(0);
+  const runway = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const transcript = useRef<HTMLDetailsElement>(null);
+  const chapterButtons = useRef<(HTMLButtonElement | null)[]>([]);
+  const lenis = useLenis();
+
+  useEffect(() => {
+    const panel = stage.current;
+    if (!panel) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const measure = () => {
+      const top = parseFloat(getComputedStyle(panel).top);
+      setPinned(!reduce.matches && panel.offsetHeight + top + 16 <= window.innerHeight);
+    };
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(panel);
+    window.addEventListener("resize", measure);
+    reduce.addEventListener("change", measure);
+    measure();
+    return () => {
+      sizes.disconnect();
+      reduce.removeEventListener("change", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
+  useEffect(() => {
+    const panel = stage.current;
+    if (!panel) return;
+    // Start the first illustration when the visitor reaches it, even on a long page.
+    const entry = new IntersectionObserver(([item]) => {
+      if (item.isIntersecting) {
+        setTake(n => n + 1);
+        entry.disconnect();
+      }
+    }, { threshold: 0.2 });
+    entry.observe(panel);
+    return () => entry.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const track = runway.current;
+    const panel = stage.current;
+    if (!pinned || !track || !panel) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const travel = track.offsetHeight - panel.offsetHeight;
+      if (travel <= 0) return;
+      const offset = parseFloat(getComputedStyle(panel).top) - track.getBoundingClientRect().top;
+      const index = Math.round(offset * lastChapter / travel);
+      setActive(Math.max(0, Math.min(lastChapter, index)));
+    };
+    const requestUpdate = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const sizes = new ResizeObserver(requestUpdate);
+    sizes.observe(track);
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    update();
+    return () => {
+      sizes.disconnect();
+      window.removeEventListener("scroll", requestUpdate);
+      cancelAnimationFrame(frame);
+    };
+  }, [pinned]);
+
+  const choose = (index: number) => {
+    const track = runway.current;
+    const panel = stage.current;
+    if (pinned && track && panel) {
+      const step = (track.offsetHeight - panel.offsetHeight) / lastChapter;
+      const top = window.scrollY + track.getBoundingClientRect().top - parseFloat(getComputedStyle(panel).top);
+      // The final chapter lands where the stage releases into the transcript.
+      const target = Math.round(top + step * index);
+      if (lenis) lenis.scrollTo(target, { immediate: true });
+      else window.scrollTo({ top: target, behavior: "instant" });
+    }
+    setActive(index);
+  };
+
+  const navigate = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const keys: Record<string, number> = {
+      ArrowLeft: Math.max(0, index - 1), ArrowRight: Math.min(lastChapter, index + 1),
+      Home: 0, End: lastChapter,
+    };
+    if (!(event.key in keys)) return;
+    event.preventDefault();
+    const next = keys[event.key];
+    chapterButtons.current[next]?.focus({ preventScroll: true });
+    choose(next);
+  };
+
+  const chapter = chapters[active];
   return (
-    <section id="experience" aria-labelledby="experience-title" className="scroll-mt-14 bg-[#122840] text-[#f7faff]">
-      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
-        <p className="mb-4 font-mono text-xs tracking-wider text-[#a5ceff]">Experience</p>
-        <h2 id="experience-title" className="max-w-[19ch] text-balance text-[clamp(2.35rem,5.2vw,4.4rem)] leading-[1.05] font-semibold tracking-[-0.055em]">
-          From QR codes to AI research.
-        </h2>
-
-        <div className="mt-10 grid items-start gap-10 min-[54rem]:grid-cols-[1fr_0.94fr] lg:mt-12 lg:gap-16">
+    <section id="experience" aria-labelledby="experience-title" className={styles.story}>
+      <div className={styles.inner}>
+        <header className={styles.heading}>
           <div>
-            <ol aria-label="My experience" className="pl-1.5">
-              {chapters.map((chapter) => (
-                <li key={chapter.place} className="relative border-l border-[#496077] pb-8 pl-6 last:border-transparent last:pb-0">
-                  <span aria-hidden="true" className="absolute top-1.5 -left-[4.5px] size-2 rounded-full bg-[#95c7ff]" />
-                  <p className="text-xs leading-5 font-medium text-[#b5c9dc]">
-                    {chapter.period} <span aria-hidden="true">·</span>{" "}
-                    {chapter.href ? <a className="underline underline-offset-4" href={chapter.href}>{chapter.place}</a> : chapter.place}
-                  </p>
-                  <h3 className="mt-1 text-[1.28rem] leading-tight font-semibold tracking-tight sm:text-[1.4rem]">{chapter.title}</h3>
-                  <p className="mt-2 max-w-[55ch] text-[15px] leading-relaxed text-[#d6e1ed]">{chapter.story}</p>
-                </li>
-              ))}
-            </ol>
-            <details className="mt-6 border-t border-[#496077] pt-2 text-sm text-[#d6e1ed]">
-              <summary className="w-fit cursor-pointer py-3 font-semibold text-[#b8d9ff]">More security work</summary>
-              <p className="mt-1 leading-relaxed"><strong className="text-white">CodePath.</strong> I pieced together Windows events to investigate a privilege change and wrote a runbook for the next analyst.</p>
-              <p className="mt-3 leading-relaxed"><strong className="text-white">Hydroficient.</strong> I worked on ways for connected devices to recognize when an old message was being replayed.</p>
-            </details>
+            <p>Experience</p>
+            <h2 id="experience-title">The questions <em>behind my work.</em></h2>
           </div>
+          <a href="#story-text" onClick={() => { if (transcript.current) transcript.current.open = true; }}>Read as text <ArrowDown size={14} aria-hidden="true" /></a>
+        </header>
 
-          <figure className="overflow-hidden rounded-[1.5rem] bg-[#f2f7ff] text-[#152d49]">
-            <figcaption className="px-6 pt-7 sm:px-8 sm:pt-8">
-              <p className="font-mono text-[0.72rem] leading-relaxed font-medium tracking-wide text-[#295883]">Mississippi State University · XAI</p>
-              <h3 className="mt-3 max-w-[21ch] text-balance text-[clamp(1.6rem,3vw,2.15rem)] leading-[1.08] font-semibold tracking-[-0.045em]">
-                Which phishing links did the models catch?
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[#385068]">
-                I hid half the phishing labels during training. Here’s the share of phishing links each method caught on held-out domains at the same 0.5 cutoff.
-              </p>
-            </figcaption>
-
-            <dl className="mx-6 mt-6 space-y-4 sm:mx-8">
-              {recallResults.map(({ method, percent }) => (
-                <div key={method} className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-1">
-                  <dt className="text-sm font-medium">{method}</dt>
-                  <dd className="contents">
-                    <span className="font-mono text-base font-semibold tabular-nums">{percent}%</span>
-                    <span aria-hidden="true" className="col-span-2 h-2.5 overflow-hidden rounded-sm bg-[#d7e3f1]">
-                      <span className="block h-full rounded-sm bg-[#216ac2]" style={{ width: `${percent}%` }} />
-                    </span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mx-6 mt-6 border-t border-[#c5d5e6] pt-4 pb-6 sm:mx-8 sm:pb-8">
-              <p className="text-sm leading-relaxed text-[#385068]">
-                The cutoff mattered. When I tuned it for each model on labeled validation data, the gap in mean test F1 fell from 0.484 to 0.0047.
-              </p>
-              <a
-                href="/research/phishing-url-detection.pdf"
-                className="mt-4 inline-flex min-h-7 items-center gap-1.5 rounded-sm text-sm font-semibold text-[#174f93] underline decoration-[#91b3d9] underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4"
-              >
-                Read my research paper (PDF) <ArrowUpRight aria-hidden="true" className="size-4" />
-              </a>
+        <div ref={runway} className={styles.runway} data-pinned={pinned} style={{ "--chapter-steps": lastChapter } as CSSProperties}>
+          <div ref={stage} className={styles.stage}>
+            <div className={styles.screen}>
+              <div className={styles.art}>
+                <StoryVisual key={`${chapter.scene}-${take}`} scene={chapter.scene} />
+                <button type="button" className={styles.replay} onClick={() => setTake(n => n + 1)} aria-label="Replay scene animation" title="Replay scene animation">
+                  <RotateCcw size={15} aria-hidden="true" />
+                </button>
+              </div>
+              <div className={styles.panels}>
+                {chapters.map((item, i) => (
+                  <article key={item.scene} id={`story-${item.scene}`} className={styles.panel}
+                    aria-hidden={active !== i} inert={active !== i} data-current={active === i}>
+                    <p className={styles.counter}>Chapter {String(i + 1).padStart(2, "0")} <span>/ {String(chapters.length).padStart(2, "0")}</span></p>
+                    <p className={styles.place}>{item.place} <span>·</span> {item.period}</p>
+                    <h3>{item.title}</h3>
+                    <p className={styles.copy}>{item.story}</p>
+                    {item.link && <ChapterLink link={item.link} />}
+                  </article>
+                ))}
+              </div>
             </div>
-          </figure>
+            <div className={styles.navigation} role="group" aria-label="Story chapters">
+              {chapters.map((item, i) => (
+                <button key={item.scene} type="button" ref={el => { chapterButtons.current[i] = el; }}
+                  onClick={() => choose(i)} onKeyDown={event => navigate(event, i)}
+                  aria-current={active === i ? "step" : undefined} aria-controls={`story-${item.scene}`}>
+                  <span className={styles.segment} aria-hidden="true" data-past={i <= active} />
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <p className={styles.hint}>{pinned ? "Scroll or choose a chapter." : "Choose a chapter."}</p>
+          </div>
         </div>
+
+        <details id="story-text" ref={transcript} className={styles.transcript}>
+          <summary>Read the full story <span aria-hidden="true">+</span></summary>
+          <ol>
+            {chapters.map(item => <li key={item.scene}>
+              <p className={styles.place}>{item.place} · {item.period}</p>
+              <h3>{item.title}</h3>
+              <p>{item.story}{item.detail && ` ${item.detail}`}</p>
+              {item.link && <ChapterLink link={item.link} />}
+            </li>)}
+          </ol>
+          <h3>More security work</h3>
+          <p><strong>CodePath.</strong> I pieced together Windows events to investigate a privilege change and wrote a runbook for the next analyst.</p>
+          <p><strong>Hydroficient.</strong> I worked on ways for connected devices to recognize when an old message was being replayed.</p>
+        </details>
       </div>
     </section>
   );

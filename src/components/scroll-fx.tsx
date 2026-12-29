@@ -110,7 +110,7 @@ export function HorizontalScroll({
 
   return (
     <section ref={sectionRef} className={cn("relative", className)} style={{ height: `calc(100dvh + ${travel}px)` }}>
-      <div className="sticky top-0 flex h-dvh flex-col justify-start overflow-hidden pt-20 pb-6 [@media(max-height:760px)]:pt-16">
+      <div className="sticky top-0 flex h-dvh flex-col justify-start overflow-hidden pt-[calc(var(--nav-clearance)+0.4rem)] pb-6">
         <div className="mx-auto w-full max-w-6xl px-5">{header}</div>
         <TrackContext.Provider value={{ progress: smooth, count }}>
         <motion.div ref={trackRef} style={{ x }} className="mt-6 flex w-max items-center gap-6 [@media(max-height:760px)]:mt-4 [perspective:1400px] pr-[8vw] pl-[max(20px,calc((100vw-72rem)/2+20px))]">

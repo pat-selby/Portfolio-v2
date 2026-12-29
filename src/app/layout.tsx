@@ -20,7 +20,7 @@ const editorial = Instrument_Serif({
 });
 
 const description =
-  "Patrick Selby’s portfolio of software projects, security research, and notes on learning AI at Grambling State.";
+  "Explore Patrick Selby’s software projects and security research, from a Windows QR reader to a study of how machine learning models detect phishing links.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://patrickselby.vercel.app"),

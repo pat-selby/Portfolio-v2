@@ -49,8 +49,9 @@
 }
 
 :root {
-  --background: #fbfbfd;
-  --foreground: #1d1d1f;
+  --background: #ffffff;
+  --nav-clearance: 5.2rem;
+  --foreground: #172434;
   --card: #ffffff;
   --card-foreground: #1d1d1f;
   --popover: #ffffff;
@@ -139,22 +140,27 @@ html {
   }
 }
 
+#about { --portrait-top: var(--nav-clearance); }
+#about, #notes, #experience, #contact { scroll-margin-top: var(--nav-clearance); }
+
+.about-portrait {
+  position: sticky;
+  top: var(--portrait-top);
+  max-height: calc(100svh - var(--portrait-top) - 1rem);
+}
+
+@media (max-width: 639px) {
+  :root { --nav-clearance: 6.55rem; }
+}
+
 @media (width < 48rem), (pointer: coarse) and (orientation: landscape) and (height < 32rem) {
   #about .about-grid {
     grid-template-columns: clamp(4rem, 22vw, 10rem) minmax(0, 1fr);
-    align-items: start;
     gap: clamp(.875rem, 3vw, 1.75rem);
     padding-inline: clamp(1rem, 3vw, 1.25rem);
   }
 
-  #about .about-portrait {
-    position: sticky;
-    top: 4.5rem;
-    /* Keep the portrait still during its desktop reveal animation. */
-    transform: none !important;
-  }
-
-  #about .about-portrait img { border-radius: 1rem; }
+  #about .about-portrait { border-radius: 1rem; }
   #about p { font-size: 1rem; }
 }
 
@@ -168,14 +174,10 @@ html {
   }
 }
 
-.site-nav { grid-template-columns: 1fr auto; }
-.section-links a { display: inline-flex; align-items: center; min-height: 44px; }
-.section-links a:hover { color: var(--primary); }
-
 .portfolio-hero {
-  background: #f8f7f3;
+  background: #fff;
   color: #192735;
-  padding: clamp(6.6rem, 10vw, 9.5rem) 0 0;
+  padding: clamp(7.5rem, 10vw, 9.5rem) 0 0;
 }
 .hero-grid, .hero-foot {
   width: min(calc(100% - 2.5rem), 68rem);
@@ -213,7 +215,7 @@ html {
 .hero-work:hover { background: #103892; }
 .hero-contact:hover, .featured-repo:hover { text-decoration: underline; text-underline-offset: .22em; }
 .hero-foot {
-  border-top: 1px solid #d8d8d2;
+  border-top: 1px solid #dce2ea;
   margin-top: clamp(2rem, 4.5vw, 3.85rem);
   display: flex;
   justify-content: space-between;
@@ -223,8 +225,8 @@ html {
   padding-block: 1rem;
 }
 .hero-lenses { gap: .7rem; font-size: .83rem; color: #46535e; }
-.hero-availability { gap: .55rem; color: #42504b; font-size: .83rem; }
-.hero-availability i { background: #257548; width: .5rem; height: .5rem; border-radius: 50%; }
+.hero-availability { gap: .55rem; color: #42516a; font-size: .83rem; }
+.hero-availability i { background: #1949c5; width: .5rem; height: .5rem; border-radius: 50%; }
 .featured-project {
   position: relative;
   isolation: isolate;
@@ -272,7 +274,7 @@ html {
 }
 .demo-launch small { padding-left: .4rem; border-left: 1px solid #b7c1d1; font-size: .72rem; }
 .demo-launch:hover span { background: #dceaff; }
-.demo-launch:focus-visible { outline: 3px solid #ffda7b; outline-offset: -4px; }
+.demo-launch:focus-visible { outline: 3px solid #c1d6ff; outline-offset: -4px; }
 .featured-repo { width: fit-content; min-height: 40px; gap: .35rem; font-size: .82rem; }
 .featured-repo:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 .community-roles > div { padding: .85rem 0; border-bottom: 1px solid var(--border); }
@@ -285,11 +287,7 @@ html {
 .toolbox dl { display: grid; gap: .65rem; }
 
 @media (max-width: 639px) {
-  .site-nav { padding-top: .45rem; }
-  .section-links { grid-area: 2 / 1 / 3 / 3; justify-content: space-between; }
-  .section-links a { min-height: 34px; }
-  .nav-resume { grid-area: 1 / 2; }
-  main section[id], #projects { scroll-margin-top: 5rem; }
+  main section[id], #projects { scroll-margin-top: var(--nav-clearance); }
 }
 @media (max-width: 759px) {
   .hero-grid { grid-template-columns: 1fr; gap: 1.8rem; }

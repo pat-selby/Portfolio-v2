@@ -1,18 +1,18 @@
-import { AlignLeft, ArrowRight, ArrowUpRight, FileText, ScanLine } from "lucide-react";
+import { AlignLeft, ArrowRight, ArrowUpRight, Check, FileText, FolderClosed, ScanLine, X } from "lucide-react";
 
 import type { Project } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 const cpuTimeMs = 429.5;
 const packetTimings = [
-  { hardware: "CPU", timeMs: cpuTimeMs, barColor: "bg-[#9ab2ca]" },
-  { hardware: "NVIDIA T4 GPU", timeMs: 32.1, barColor: "bg-[#6dd3fa]" },
+  { hardware: "CPU", timeMs: cpuTimeMs, barColor: "bg-[#7792ce]" },
+  { hardware: "NVIDIA T4 GPU", timeMs: 32.1, barColor: "bg-[#d6e4ff]" },
 ];
 
 function BatchTiming() {
   return (
-    <figure className="flex h-full flex-col justify-center bg-[#152d46] px-6 py-4 text-white sm:px-8">
-      <figcaption className="mb-4 text-sm font-medium text-[#c3d9eb]">Time per synthetic batch</figcaption>
+    <figure className="flex h-full flex-col justify-center bg-[#18233a] px-6 py-4 text-white sm:px-8">
+      <figcaption className="mb-4 text-sm font-medium text-[#d3dff7]">Time per synthetic batch</figcaption>
       <dl className="space-y-3">
         {packetTimings.map(({ hardware, timeMs, barColor }) => (
           <div key={hardware} className="grid grid-cols-[1fr_auto] items-baseline gap-x-2 gap-y-1">
@@ -38,22 +38,71 @@ const documentSteps = [
 
 function DocumentPipeline() {
   return (
-    <figure className="flex h-full items-center justify-center bg-[#e8f3f2] px-3 py-4 text-[#174a4b] sm:px-6">
+    <figure className="flex h-full items-center justify-center bg-[#eaf0ff] px-3 py-4 text-[#172d64] sm:px-6">
       <figcaption className="sr-only">CloudCampus document processing steps</figcaption>
       <ol className="grid w-full max-w-md grid-cols-3">
         {documentSteps.map(({ label, Icon }, index) => (
           <li key={label} className="relative flex flex-col items-center gap-2.5 px-1 text-center">
-            <span className="grid size-11 place-items-center rounded-xl border border-[#b3ceca] bg-[#fafdfe] shadow-[0_3px_0_#cddfdc] sm:size-14">
+            <span className="grid size-11 place-items-center rounded-xl border border-[#afc2ef] bg-white shadow-[0_3px_0_#cbd8f6] sm:size-14">
               <Icon aria-hidden="true" className="size-6" strokeWidth={1.6} />
             </span>
             <span className="max-w-[12ch] text-xs leading-snug font-semibold sm:text-sm">{label}</span>
             {index < documentSteps.length - 1 && (
-              <ArrowRight aria-hidden="true" className="absolute top-5 -right-1.5 size-3 text-[#4f7775] sm:top-6 sm:-right-2 sm:size-4" />
+              <ArrowRight aria-hidden="true" className="absolute top-5 -right-1.5 size-3 text-primary sm:top-6 sm:-right-2 sm:size-4" />
             )}
           </li>
         ))}
       </ol>
     </figure>
+  );
+}
+
+const policyAttempts = [
+  { time: "09:00", label: "Denied" },
+  { time: "09:09", label: "Denied" },
+  { time: "09:15", label: "Attached" },
+];
+
+function CloudTrailCase() {
+  return (
+    <div className="flex h-full flex-col justify-center bg-[#f0f4ff] px-5 py-3 text-[#172341] sm:px-8">
+      <figure className="mx-auto w-full max-w-md">
+        <figcaption className="flex items-center justify-between gap-2 border-b border-[#b5c5e9] pb-2 text-xs font-medium">
+          <span className="flex items-center gap-2"><FolderClosed aria-hidden="true" className="size-4" />Sample case · UTC</span>
+          <span className="font-mono text-primary">AWS CloudTrail</span>
+        </figcaption>
+        <p className="mt-3 font-semibold tracking-tight sm:text-lg">Two denials, then success</p>
+        <ol aria-label="Policy attachment attempts, in UTC" className="relative mt-3 grid grid-cols-3 before:absolute before:inset-x-[16.67%] before:top-[4px] before:h-px before:bg-[#8da6d7]">
+          {policyAttempts.map(({ time, label }) => (
+            <li key={time} className="relative flex flex-col items-center">
+              <span aria-hidden="true" className={cn("mb-1.5 size-[9px] rounded-full border-2", label === "Attached" ? "border-primary bg-primary" : "border-[#556583] bg-white")} />
+              <span className="font-mono text-sm font-semibold tabular-nums">{time}</span>
+              <span className="text-xs">{label}</span>
+            </li>
+          ))}
+        </ol>
+      </figure>
+    </div>
+  );
+}
+
+function ReleaseChecks() {
+  return (
+    <div className="flex h-full items-center bg-primary px-5 py-3 text-white sm:px-8">
+      <figure className="mx-auto w-full max-w-md">
+        <figcaption className="mb-2 flex items-center gap-2.5 border-b border-white/40 pb-2">
+          <FileText aria-hidden="true" className="size-5" />
+          <span className="font-mono text-sm font-semibold">release-notes.txt</span>
+        </figcaption>
+        <p className="mb-2 text-xs text-[#dce6ff]">From the verification demo</p>
+        <dl className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 text-sm">
+          <dt>Approved release</dt>
+          <dd className="flex items-center gap-1.5 font-mono"><Check aria-hidden="true" className="size-4" />Allow</dd>
+          <dt>Signed for the wrong branch</dt>
+          <dd className="flex items-center gap-1.5 font-mono"><X aria-hidden="true" className="size-4" />Deny</dd>
+        </dl>
+      </figure>
+    </div>
   );
 }
 
@@ -89,9 +138,11 @@ function ProjectMedia({ project }: { project: Project }) {
 
   if (project.id === "packetshield") return <BatchTiming />;
   if (project.id === "cloudcampus") return <DocumentPipeline />;
+  if (project.id === "casebook") return <CloudTrailCase />;
+  if (project.id === "release-trust") return <ReleaseChecks />;
 
   return (
-    <div className="flex h-full items-end bg-[#eaf2fb] p-6 text-3xl font-semibold tracking-tight text-[#2e5985]" aria-hidden="true">
+    <div className="flex h-full items-end bg-[#eaf0ff] p-6 text-3xl font-semibold tracking-tight text-primary" aria-hidden="true">
       {project.title}
     </div>
   );

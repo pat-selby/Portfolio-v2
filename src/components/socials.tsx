@@ -10,12 +10,12 @@ import { cn } from "@/lib/utils";
 
 function socialLinks() {
   return [
-    { href: `mailto:${profile.email}`, label: "Email", Icon: MdOutlineEmail, tint: "hover:bg-[#0071e3]" },
+    { href: `mailto:${profile.email}`, label: "Email", Icon: MdOutlineEmail, tint: "hover:bg-[#1949c5]" },
     { href: profile.github, label: "GitHub", Icon: FaGithub, tint: "hover:bg-[#181717]" },
-    { href: profile.linkedin, label: "LinkedIn", Icon: FaLinkedinIn, tint: "hover:bg-[#0a66c2]" },
+    { href: profile.linkedin, label: "LinkedIn", Icon: FaLinkedinIn, tint: "hover:bg-[#1949c5]" },
     { href: profile.x, label: "X", Icon: FaXTwitter, tint: "hover:bg-black" },
     ...(profile.instagram
-      ? [{ href: profile.instagram, label: "Instagram", Icon: FaInstagram, tint: "hover:bg-[#e1306c]" }]
+      ? [{ href: profile.instagram, label: "Instagram", Icon: FaInstagram, tint: "hover:bg-[#1949c5]" }]
       : []),
   ];
 }
@@ -78,15 +78,15 @@ export function Typewriter({ text, className, speed = 55 }: { text: string; clas
 /**
  * Links that follow you down the page: a vertical rail on the left on wide
  * screens, a pill at the bottom on phones. It appears once you scroll past
- * the hero and steps aside at the closing section, where the big buttons are.
+ * the hero and steps aside for the story controls and the closing section.
  */
 export function FloatingSocials() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
     let pastHero = false;
-    let atContact = false;
-    const update = () => setShow(pastHero && !atContact);
+    const sectionsWithControls = new Set<Element>();
+    const update = () => setShow(pastHero && sectionsWithControls.size === 0);
 
     const onScroll = () => {
       pastHero = window.scrollY > window.innerHeight * 0.6;
@@ -95,12 +95,14 @@ export function FloatingSocials() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    const contact = document.getElementById("contact");
-    const io = new IntersectionObserver(([entry]) => {
-      atContact = entry.isIntersecting;
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) sectionsWithControls.add(entry.target);
+        else sectionsWithControls.delete(entry.target);
+      }
       update();
     });
-    if (contact) io.observe(contact);
+    document.querySelectorAll("#experience, #contact").forEach(section => io.observe(section));
 
     return () => {
       window.removeEventListener("scroll", onScroll);

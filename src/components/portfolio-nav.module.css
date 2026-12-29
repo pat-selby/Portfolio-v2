@@ -1,0 +1,56 @@
+.header {
+  --nav-lift: 0;
+  --nav-progress: 0;
+  position: fixed;
+  z-index: 50;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+.glass {
+  pointer-events: auto;
+  margin: 0 auto;
+  transform: translateY(calc(var(--nav-lift) * .65rem));
+  width: min(calc(100% - var(--nav-lift) * 2rem), calc(72rem + (1 - var(--nav-lift)) * 100vw));
+  border-radius: calc(var(--nav-lift) * 1.3rem);
+  border: 1px solid rgb(24 53 93 / calc(var(--nav-lift) * .14));
+  border-bottom-color: rgb(24 53 93 / .11);
+  background: rgb(255 255 255 / calc(1 - var(--nav-lift) * .24));
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  box-shadow: 0 5px 24px rgb(20 45 78 / calc(var(--nav-lift) * .10));
+}
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: clamp(.75rem, 2vw, 1.65rem);
+  max-width: 72rem;
+  min-height: 3.65rem;
+  padding: 0 clamp(.75rem, 2vw, 1.5rem);
+  margin: 0 auto;
+}
+.name { width: fit-content; font-size: 1rem; font-weight: 650; color: #142535; letter-spacing: -.04em; }
+.links { display: flex; gap: clamp(.85rem, 2vw, 1.65rem); font-size: .89rem; color: #3f4b5e; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; }
+.links a:hover, .name:hover { color: #1949c5; }
+.resume { min-height: 2.15rem; color: white; background: #15273b; border-radius: 2rem; padding-inline: 1.05rem; font-size: .82rem; }
+.resume:hover { background: #1949c5; }
+.portrait { width: 3.15rem; height: 3.15rem; display: grid; place-items: center; border-radius: 50%; }
+.portrait > * { max-width: 100%; max-height: 100%; }
+.header a:focus-visible { outline: 2px solid #1949c5; outline-offset: 2px; }
+@supports not (backdrop-filter: blur(1px)) { .glass { background: rgb(255 255 255 / .96); } }
+@media (max-width: 639px) {
+  .glass {
+    transform: translateY(calc(var(--nav-lift) * .4rem));
+    width: calc(100% - var(--nav-lift) * 1rem);
+    border-radius: calc(var(--nav-lift) * 1rem);
+  }
+  .bar { grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 .6rem; padding: .12rem .9rem .13rem; }
+  .links { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; }
+  .links a { min-height: 2.1rem; }
+  .resume { grid-column: 2; grid-row: 1; }
+  .portrait { grid-column: 3; grid-row: 1; width: 2.9rem; height: 2.9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass { --nav-lift: 1; }
+}

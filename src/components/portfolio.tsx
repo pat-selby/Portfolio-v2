@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronDown, Play } from "lucide-react";
 
@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils";
 import { ExperienceStory } from "@/components/experience-story";
 import { LearningNotes } from "@/components/learning-notes";
 import { ProjectCard } from "@/components/project-card";
+import { PortraitMark } from "@/components/portrait-mark";
+import navStyles from "./portfolio-nav.module.css";
 import { FloatingSocials, SocialLinks } from "@/components/socials";
 import { DriftCard, HorizontalScroll, SmoothScroll, TiltCard } from "@/components/scroll-fx";
 
@@ -47,6 +49,39 @@ export function Portfolio() {
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get("lens");
     if (fromUrl && (LENS_KEYS as string[]).includes(fromUrl)) setLensKey(fromUrl as LensKey);
+  }, []);
+
+  useEffect(() => {
+    const target = document.getElementById(window.location.hash.slice(1));
+    const page = document.getElementById("top");
+    if (!target || !page || !page.contains(target)) return;
+    if (target instanceof HTMLDetailsElement) target.open = true;
+
+    // The project and story tracks gain their scroll distances after hydration.
+    // Keep a directly linked section in place until the visitor takes control.
+    let frame = 0;
+    let stopped = false;
+    const align = () => {
+      if (stopped || frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+      });
+    };
+    const layouts = new ResizeObserver(align);
+    const stop = () => {
+      stopped = true;
+      cancelAnimationFrame(frame);
+      layouts.disconnect();
+      for (const event of userInput) window.removeEventListener(event, stop, true);
+    };
+    const userInput = ["pointerdown", "touchstart", "wheel", "keydown", "hashchange", "pagehide"];
+    for (const event of userInput) window.addEventListener(event, stop, { capture: true, passive: true });
+    layouts.observe(page);
+    layouts.observe(target);
+    document.fonts.ready.then(align);
+    align();
+    return stop;
   }, []);
 
   const choose = (key: LensKey) => {
@@ -109,7 +144,7 @@ export function Portfolio() {
                 <div>
                   <h2 className="text-4xl font-semibold tracking-tighter md:text-5xl">Selected work.</h2>
                   <a href="#notes" className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-                    Read my AI research notes <ArrowRight size={15} aria-hidden="true" />
+                    Read my phishing research <ArrowRight size={15} aria-hidden="true" />
                   </a>
                 </div>
                 <span className="text-sm text-muted-foreground">{shown.length} projects · keep scrolling</span>
@@ -135,20 +170,18 @@ export function Portfolio() {
         <LearningNotes />
 
         {/* --------------------------------------------------- About */}
-        <section id="about" className="scroll-mt-14 bg-white py-16 sm:py-24">
-          <div className="about-grid mx-auto grid max-w-5xl items-center gap-12 px-5 md:grid-cols-[320px_1fr]">
-            <Reveal className="about-portrait">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/assets/about_avatar.webp"
-                alt="Patrick Selby"
-                width={682}
-                height={1024}
-                className="aspect-[4/5] w-full max-w-[320px] rounded-[28px] object-cover object-top shadow-[0_24px_60px_-28px_rgba(0,0,0,0.35)]"
-                loading="lazy"
-              />
-            </Reveal>
-            <Reveal delay={0.05}>
+        <section id="about" className="scroll-mt-14 bg-white">
+          <div className="about-grid mx-auto grid max-w-5xl items-start gap-12 px-5 pt-16 sm:pt-24 md:grid-cols-[320px_minmax(0,1fr)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/about_avatar.webp"
+              alt="Patrick Selby"
+              width={682}
+              height={1024}
+              className="about-portrait aspect-[4/5] w-full rounded-[28px] object-cover object-top shadow-[0_24px_60px_-28px_rgba(0,0,0,0.35)]"
+              loading="lazy"
+            />
+            <div className="min-w-0 pb-16 sm:pb-24">
               <h2 className="text-4xl font-semibold tracking-tighter md:text-5xl">From Ghana to Grambling.</h2>
               <p className="mt-5 max-w-[52ch] text-lg leading-relaxed">
                 I grew up in Ghana. I study computer science with a minor in cybersecurity at {profile.school} in Louisiana.
@@ -175,7 +208,7 @@ export function Portfolio() {
                   ))}
                 </dl>
               </details>
-            </Reveal>
+            </div>
           </div>
         </section>
 
@@ -219,28 +252,55 @@ export function Portfolio() {
 }
 
 function Nav({ resume }: { resume: string }) {
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const element = header.current;
+    if (!element) return;
+    let frame = 0;
+    const draw = () => {
+      frame = 0;
+      const y = Math.max(0, window.scrollY);
+      const total = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const smile = Math.min(1, .7 * Math.min(1, y / 500) + .3 * y / total);
+      element.style.setProperty("--nav-lift", Math.min(1, y / 110).toFixed(3));
+      element.style.setProperty("--nav-progress", smile.toFixed(3));
+    };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(draw); };
+    const sizes = new ResizeObserver(queue);
+    sizes.observe(document.body);
+    draw();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      sizes.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+    };
+  }, []);
+
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-black/5 bg-white/70 backdrop-blur-xl">
-      <div className="site-nav mx-auto grid min-h-14 max-w-6xl items-center gap-x-3 px-5 sm:flex sm:gap-6">
-        <a href="#top" className="mr-auto inline-flex items-center gap-2 text-[15px] font-semibold tracking-tight">
-          <span aria-hidden="true" className="grid size-7 place-items-center rounded-md bg-[#1949c5] text-[.78rem] font-bold tracking-tight text-white">PS</span>
-          Patrick Selby
-        </a>
-        <nav className="section-links flex gap-5 text-sm text-muted-foreground sm:gap-6" aria-label="Sections">
+    <header ref={header} className={navStyles.header}>
+      <div className={navStyles.glass}><div className={navStyles.bar}>
+        <a href="#top" className={navStyles.name}>Patrick Selby</a>
+        <nav className={navStyles.links} aria-label="Sections">
           <a href="#projects">Work</a>
           <a href="#experience">Story</a>
-          <a href="#notes">Notes</a>
+          <a href="#notes">Research</a>
           <a href="#about">About</a>
         </nav>
         <a
           href={resume}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(buttonVariants({ size: "sm" }), "nav-resume h-8 rounded-full bg-[#193753] px-4 text-[13px] hover:bg-[#204b74]")}
+          className={cn(buttonVariants({ size: "sm" }), navStyles.resume)}
         >
           Resume
         </a>
-      </div>
+        <a href="#top" className={navStyles.portrait} aria-label="Back to top, Patrick’s portrait">
+          <PortraitMark />
+        </a>
+      </div></div>
     </header>
   );
 }
