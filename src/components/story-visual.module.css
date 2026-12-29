@@ -1,6 +1,6 @@
 .plate {
   --glow: #203d74;
-  --cobalt: #1949c5;
+  --cobalt: var(--primary);
   --ink: #101827;
   --paper: #fff;
   position: relative;
@@ -40,7 +40,7 @@
   box-shadow: 0 0 0 7cqw #dde8ff03, 0 0 0 14cqw #dde8ff03;
 }
 
-.stage { position: absolute; inset: 0; display: grid; place-items: center; }
+.stage { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
 .stage * { box-sizing: border-box; }
 .stage svg { flex: none; }
 .scanRig, .receiptAssembly, .archive {
@@ -211,6 +211,8 @@
   initial-value: 100%;
 }
 .instrument {
+  position: relative;
+  overflow: hidden;
   width: 82%;
   padding: 4.4cqw 3.3cqw 4.8cqw;
   color: #eff4ff;
@@ -291,40 +293,60 @@
 .eventList li[data-outcome="Succeeded"] > span { color: var(--cobalt); }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* The paper stays readable between each scan, stamp, or highlighted event. */
+  .plate { --cycle: 7.8s; }
   .qrPaper { animation: printIn 650ms cubic-bezier(.16,.9,.3,1) both; }
-  .beam { animation: sweep 1.26s .22s ease-in-out both; }
+  .beam { animation: sweep var(--cycle) .22s ease-in-out infinite; }
   .linkSlip { animation: linkOut 500ms 1.07s cubic-bezier(.18,.85,.3,1.08) both; }
   .receipt { animation: feedReceipt 750ms cubic-bezier(.2,.85,.25,1) both; }
-  .reviewStamp { animation: stamp 550ms .55s cubic-bezier(.17,.9,.26,1.1) both; }
+  .reviewStamp { animation: stamp var(--cycle) cubic-bezier(.17,.9,.26,1.1) infinite; }
   .sourceBack { animation: fanBack 800ms ease-out both; }
   .sourceFront { animation: fanFront 800ms ease-out both; }
-  .excerpt { animation: liftPassage 950ms .35s cubic-bezier(.2,.86,.23,1.08) both; }
+  .excerpt { animation: liftPassage var(--cycle) cubic-bezier(.2,.86,.23,1) infinite; }
   .dial { animation: dialUp 1.7s .1s cubic-bezier(.18,.7,.3,1) both; }
-  .eventList li { animation: alignEvent 660ms .12s cubic-bezier(.22,.85,.3,1) both; }
-  .eventList li:nth-child(2) { animation-delay: .46s; }
-  .eventList li:nth-child(3) { animation-delay: .8s; }
+  .instrument::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 35%, #b9d6ff14 50%, transparent 65%);
+    animation: glassSweep var(--cycle) ease-in-out infinite;
+  }
+  .eventList li {
+    animation: alignEvent 660ms ease-out both, readEvent var(--cycle) ease-in-out infinite;
+    animation-delay: .12s, .4s;
+  }
+  .eventList li:nth-child(2) { animation-delay: .46s, 1.2s; }
+  .eventList li:nth-child(3) { animation-delay: .8s, 2s; }
+  .plate .stage *, .plate .instrument::after { animation-play-state: var(--story-play-state, paused); }
 }
 @keyframes printIn {
   from { opacity: .25; transform: perspective(90cqw) translateY(8cqw) rotateY(-26deg) rotateX(12deg) rotate(-15deg); }
 }
 @keyframes sweep {
   0% { transform: translateY(-100%); opacity: 0; }
-  12%, 78% { opacity: 1; }
-  100% { transform: translateY(720%); opacity: 0; }
+  4%, 19% { opacity: 1; }
+  24%, 100% { transform: translateY(720%); opacity: 0; }
 }
 @keyframes linkOut { from { opacity: 0; transform: translate(-7cqw,-1cqw) rotate(-6deg); } }
 @keyframes feedReceipt { from { opacity: .25; transform: translate(-2cqw,-9cqw) rotate(-13deg); } }
 @keyframes stamp {
-  0% { opacity: 0; transform: translate(6cqw,-7cqw) rotate(-20deg) scale(1.36); }
-  64% { opacity: 1; transform: rotate(-13deg) scale(.94); }
+  0%, 7%, 100% { opacity: 0; transform: translate(5cqw,-5cqw) rotate(-20deg) scale(1.24); }
+  14% { opacity: 1; transform: rotate(-13deg) scale(.94); }
+  17%, 91% { opacity: 1; transform: rotate(-13deg); }
 }
 @keyframes fanBack { from { transform: translate(3cqw,4cqw) rotate(1deg); } }
 @keyframes fanFront { from { transform: translate(5cqw,-2cqw) rotate(1deg); } }
 @keyframes liftPassage {
-  0% { opacity: 0; transform: translate(-17cqw,-8cqw) rotate(-8deg) scale(.67); }
-  40% { opacity: 1; }
+  0%, 6%, 100% { opacity: 0; transform: translate(-17cqw,-8cqw) rotate(-8deg) scale(.67); }
+  17%, 90% { opacity: 1; transform: rotate(5deg); }
 }
 @keyframes dialUp { from { --story-recall-fill: 0%; } to { --story-recall-fill: var(--value); } }
+@keyframes glassSweep {
+  0%, 22% { transform: translateX(-115%); }
+  50%, 100% { transform: translateX(115%); }
+}
+@keyframes readEvent {
+  0%, 23%, 100% { background-color: transparent; }
+  8%, 15% { background-color: #e6eeff; }
+}
 @keyframes alignEvent {
   from { opacity: 0; transform: translate(9cqw, -2cqw) rotate(4deg); }
   68% { opacity: 1; transform: translate(-.65cqw) rotate(-.5deg); }

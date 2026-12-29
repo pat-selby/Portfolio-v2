@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowDown, ArrowUpRight, RotateCcw } from "lucide-react";
-import { useLenis } from "lenis/react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 
 import { StoryVisual, type StoryScene } from "./story-visual";
+import { useSectionPin } from "./use-section-pin";
 import styles from "./experience-story.module.css";
 
 type Chapter = {
@@ -59,29 +59,36 @@ function ChapterLink({ link }: { link: NonNullable<Chapter["link"]> }) {
 export function ExperienceStory() {
   const [active, setActive] = useState(0);
   const [pinned, setPinned] = useState(false);
-  const [take, setTake] = useState(0);
   const runway = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const transcript = useRef<HTMLDetailsElement>(null);
   const chapterButtons = useRef<(HTMLButtonElement | null)[]>([]);
-  const lenis = useLenis();
+  const geometry = useSectionPin(runway, stage, pinned, (offset, travel) => {
+    if (travel <= 0) return;
+    const index = Math.round(offset * lastChapter / travel);
+    setActive(Math.max(0, Math.min(lastChapter, index)));
+  });
 
   useEffect(() => {
     const panel = stage.current;
     if (!panel) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const section = panel.closest("section");
+    if (!section) return;
+    const manual = window.matchMedia("(prefers-reduced-motion: reduce), (max-height: 560px)");
     const measure = () => {
-      const top = parseFloat(getComputedStyle(panel).top);
-      setPinned(!reduce.matches && panel.offsetHeight + top + 16 <= window.innerHeight);
+      const clearance = parseFloat(getComputedStyle(section).scrollMarginTop);
+      setPinned(!manual.matches && panel.offsetHeight + clearance + 12 <= window.innerHeight);
     };
     const sizes = new ResizeObserver(measure);
     sizes.observe(panel);
     window.addEventListener("resize", measure);
-    reduce.addEventListener("change", measure);
+    window.addEventListener("portfolio:chrome-resize", measure);
+    manual.addEventListener("change", measure);
     measure();
     return () => {
       sizes.disconnect();
-      reduce.removeEventListener("change", measure);
+      manual.removeEventListener("change", measure);
+      window.removeEventListener("portfolio:chrome-resize", measure);
       window.removeEventListener("resize", measure);
     };
   }, []);
@@ -89,52 +96,29 @@ export function ExperienceStory() {
   useEffect(() => {
     const panel = stage.current;
     if (!panel) return;
-    // Start the first illustration when the visitor reaches it, even on a long page.
+    // Pause offscreen artwork. The final, static composition is supplied by CSS for reduced motion.
     const entry = new IntersectionObserver(([item]) => {
-      if (item.isIntersecting) {
-        setTake(n => n + 1);
-        entry.disconnect();
-      }
-    }, { threshold: 0.2 });
+      panel.style.setProperty("--story-play-state", item.isIntersecting ? "running" : "paused");
+    });
     entry.observe(panel);
     return () => entry.disconnect();
   }, []);
 
   useEffect(() => {
-    const track = runway.current;
-    const panel = stage.current;
-    if (!pinned || !track || !panel) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const travel = track.offsetHeight - panel.offsetHeight;
-      if (travel <= 0) return;
-      const offset = parseFloat(getComputedStyle(panel).top) - track.getBoundingClientRect().top;
-      const index = Math.round(offset * lastChapter / travel);
-      setActive(Math.max(0, Math.min(lastChapter, index)));
-    };
-    const requestUpdate = () => { if (!frame) frame = requestAnimationFrame(update); };
-    const sizes = new ResizeObserver(requestUpdate);
-    sizes.observe(track);
-    window.addEventListener("scroll", requestUpdate, { passive: true });
-    update();
-    return () => {
-      sizes.disconnect();
-      window.removeEventListener("scroll", requestUpdate);
-      cancelAnimationFrame(frame);
-    };
-  }, [pinned]);
+    const button = chapterButtons.current[active];
+    const row = button?.parentElement;
+    if (button && row && row.scrollWidth > row.clientWidth) {
+      const center = button.offsetLeft + button.offsetWidth / 2;
+      row.scrollTo({ left: center - row.clientWidth / 2, behavior: "instant" });
+    }
+  }, [active]);
 
   const choose = (index: number) => {
-    const track = runway.current;
-    const panel = stage.current;
-    if (pinned && track && panel) {
-      const step = (track.offsetHeight - panel.offsetHeight) / lastChapter;
-      const top = window.scrollY + track.getBoundingClientRect().top - parseFloat(getComputedStyle(panel).top);
+    if (pinned && geometry.current.travel > 0) {
+      const { start, travel } = geometry.current;
       // The final chapter lands where the stage releases into the transcript.
-      const target = Math.round(top + step * index);
-      if (lenis) lenis.scrollTo(target, { immediate: true });
-      else window.scrollTo({ top: target, behavior: "instant" });
+      const target = Math.round(start + travel * index / lastChapter);
+      window.scrollTo({ top: target, behavior: "instant" });
     }
     setActive(index);
   };
@@ -163,14 +147,11 @@ export function ExperienceStory() {
           <a href="#story-text" onClick={() => { if (transcript.current) transcript.current.open = true; }}>Read as text <ArrowDown size={14} aria-hidden="true" /></a>
         </header>
 
-        <div ref={runway} className={styles.runway} data-pinned={pinned} style={{ "--chapter-steps": lastChapter } as CSSProperties}>
-          <div ref={stage} className={styles.stage}>
+        <div ref={runway} className={`pin-slot ${styles.runway}`} data-pinned={pinned} style={{ "--chapter-steps": lastChapter } as CSSProperties}>
+          <div ref={stage} className={`pin-panel ${styles.stage}`}>
             <div className={styles.screen}>
               <div className={styles.art}>
-                <StoryVisual key={`${chapter.scene}-${take}`} scene={chapter.scene} />
-                <button type="button" className={styles.replay} onClick={() => setTake(n => n + 1)} aria-label="Replay scene animation" title="Replay scene animation">
-                  <RotateCcw size={15} aria-hidden="true" />
-                </button>
+                <StoryVisual key={chapter.scene} scene={chapter.scene} />
               </div>
               <div className={styles.panels}>
                 {chapters.map((item, i) => (
@@ -190,12 +171,10 @@ export function ExperienceStory() {
                 <button key={item.scene} type="button" ref={el => { chapterButtons.current[i] = el; }}
                   onClick={() => choose(i)} onKeyDown={event => navigate(event, i)}
                   aria-current={active === i ? "step" : undefined} aria-controls={`story-${item.scene}`}>
-                  <span className={styles.segment} aria-hidden="true" data-past={i <= active} />
                   {item.label}
                 </button>
               ))}
             </div>
-            <p className={styles.hint}>{pinned ? "Scroll or choose a chapter." : "Choose a chapter."}</p>
           </div>
         </div>
 
