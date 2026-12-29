@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,8 +12,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const editorial = Instrument_Serif({
+  variable: "--font-editorial",
+  weight: "400",
+  style: "italic",
+  subsets: ["latin"],
+});
+
 const description =
-  "Cybersecurity student at Grambling State who builds tools and measures them. Open to summer 2027 internships.";
+  "Patrick Selby’s portfolio of software projects, security research, and notes on learning AI at Grambling State.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://patrickselby.vercel.app"),
@@ -42,7 +49,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${editorial.variable} font-sans antialiased`}>
         {children}
       </body>
     </html>

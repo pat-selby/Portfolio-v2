@@ -122,7 +122,7 @@ export function FloatingSocials() {
             "fixed z-40 flex gap-1.5 rounded-full border border-black/5 bg-white/80 p-1.5 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.3)] backdrop-blur-xl",
             // Phones: a pill centered at the bottom. Wide screens: a rail on the left.
             "bottom-4 left-1/2 -translate-x-1/2 flex-row",
-            "lg:top-1/2 lg:bottom-auto lg:left-5 lg:-translate-x-0 lg:-translate-y-1/2 lg:flex-col"
+            "min-[1312px]:top-1/2 min-[1312px]:bottom-auto min-[1312px]:left-5 min-[1312px]:-translate-x-0 min-[1312px]:-translate-y-1/2 min-[1312px]:flex-col"
           )}
         >
           {links.map(({ href, label, Icon, tint }) => (

@@ -1,28 +1,24 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { ArrowRight, ArrowUpRight, Download, Mail } from "lucide-react";
+import { MotionConfig, motion } from "motion/react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronDown, Play } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  intro,
-  leadership,
   lenses,
   pick,
   profile,
   projects,
-  receipts,
-  work,
   type LensKey,
-  type Project,
 } from "@/lib/content";
 import { cn } from "@/lib/utils";
-import { ExperienceChat } from "@/components/experience-chat";
-import { FloatingSocials, SocialLinks, Typewriter } from "@/components/socials";
-import { DriftCard, HorizontalScroll, Marquee, SmoothScroll, TiltCard, ZoomIn } from "@/components/scroll-fx";
+import { ExperienceStory } from "@/components/experience-story";
+import { LearningNotes } from "@/components/learning-notes";
+import { ProjectCard } from "@/components/project-card";
+import { FloatingSocials, SocialLinks } from "@/components/socials";
+import { DriftCard, HorizontalScroll, SmoothScroll, TiltCard } from "@/components/scroll-fx";
 
 const LENS_KEYS: LensKey[] = ["general", "cyber", "swe"];
 const spring = { type: "spring" as const, stiffness: 120, damping: 20 };
@@ -70,107 +66,37 @@ export function Portfolio() {
       <FloatingSocials />
 
       <main id="top" className="overflow-x-clip">
-        {/* ---------------------------------------------------- Hero */}
-        <section className="relative overflow-hidden">
-          {/* Soft Stripe-style color wash behind the hero. */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 -top-40 h-[560px] bg-[radial-gradient(60%_60%_at_50%_0%,rgba(0,113,227,0.14),transparent_70%)]"
-          />
-          <div className="relative mx-auto max-w-5xl px-5 pt-28 pb-14 text-center md:pt-36">
-            <Badge variant="secondary" className="mx-auto h-7 rounded-full border border-border bg-white px-3 text-[13px] font-medium">
-              <span className="mr-1.5 inline-block size-1.5 rounded-full bg-emerald-500" />
-              Open to summer 2027 internships
-            </Badge>
-
-            <h1 className="mx-auto mt-6 max-w-4xl text-5xl font-semibold leading-[1.02] tracking-tighter text-balance md:text-7xl">
-              <Typewriter text={intro.greeting} />
-            </h1>
-
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.p
-                key={lensKey}
-                initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
-                transition={{ duration: 0.32 }}
-                className="mx-auto mt-5 max-w-3xl text-2xl font-medium tracking-tight text-balance md:text-4xl"
-              >
-                {lens.headline}
-              </motion.p>
-            </AnimatePresence>
-
-            <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{lens.sub}</p>
-
-            <dl className="mx-auto mt-6 grid max-w-2xl gap-2 text-left text-[15px] sm:grid-cols-[auto_1fr] sm:gap-x-4">
-              <dt className="font-medium text-primary">Looking for</dt>
-              <dd className="text-muted-foreground">{intro.lookingFor}</dd>
-              <dt className="font-medium text-primary">So far</dt>
-              <dd className="text-muted-foreground">{intro.soFar}</dd>
-            </dl>
-
-            <div className="mt-8 flex flex-col items-center gap-5">
+        <section className="portfolio-hero" aria-labelledby="hero-title">
+          <div className="hero-grid">
+            <div className="hero-copy">
+              <p className="hero-greeting">Hey, I’m Patrick Selby.</p>
+              <h1 id="hero-title">
+                <span>{lens.headline[0]}</span>{" "}
+                <em>{lens.headline[1]}</em>
+              </h1>
+              <p className="hero-description">{lens.sub}</p>
+              <div className="hero-actions">
+                <a className="hero-work" href="#projects">Explore my work <ArrowDownRight size={17} aria-hidden="true" /></a>
+                <a className="hero-contact" href={`mailto:${profile.email}`}>Get in touch <ArrowUpRight size={15} aria-hidden="true" /></a>
+              </div>
+            </div>
+            <FeaturedProject key={lensKey === "cyber" ? "scansafe" : "uniqr"} cyber={lensKey === "cyber"} />
+          </div>
+          <div className="hero-foot">
+            <div className="hero-lenses">
+              <span id="focus-label">View by focus</span>
               <Tabs value={lensKey} onValueChange={(v) => choose(v as LensKey)}>
-                <TabsList aria-label="Show my work as" className="h-10 rounded-full bg-muted p-1">
+                <TabsList aria-labelledby="focus-label" className="h-auto gap-0.5 rounded-full border border-[#d6d8d4] bg-transparent p-1">
                   {LENS_KEYS.map((key) => (
-                    <TabsTrigger key={key} value={key} className="rounded-full px-5 text-sm">
+                    <TabsTrigger key={key} value={key} className="min-h-8 rounded-full px-4 text-sm text-[#485057] data-active:bg-[#193753] data-active:text-white">
                       {lenses[key].label}
                     </TabsTrigger>
                   ))}
                 </TabsList>
               </Tabs>
-
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <a
-                  href={`mailto:${profile.email}`}
-                  className={cn(buttonVariants({ size: "lg" }), "h-11 rounded-full px-6 text-[15px] hover:bg-primary/90")}
-                >
-                  <Mail /> Get in touch
-                </a>
-                <a
-                  href={lens.resume}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 rounded-full bg-white px-6 text-[15px]")}
-                >
-                  <Download /> Resume
-                </a>
-              </div>
             </div>
+            <span className="hero-availability"><i aria-hidden="true" /> Open to summer 2027 internships</span>
           </div>
-
-          {/* Product-shot frame: the real UniQR launch video. */}
-          <div className="relative mx-auto max-w-5xl px-5 pb-20">
-            <ZoomIn className="border border-border bg-[#eff0f3] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.35)]">
-              <video
-                src="/assets/uniqr-demo.mp4"
-                poster="/assets/uniqr.webp"
-                className="mx-auto aspect-video w-full object-contain"
-                autoPlay
-                muted
-                loop
-                playsInline
-                controls
-                preload="metadata"
-                aria-label="UniQR launch video"
-              />
-            </ZoomIn>
-            <p className="mt-4 text-center text-sm text-muted-foreground">
-              UniQR reads QR codes on your screen. 28-second launch video.
-            </p>
-          </div>
-        </section>
-
-        {/* --------------------------------------------------- Stats */}
-        <section aria-label="Results" className="border-y border-border bg-white py-8">
-          <Marquee>
-            {receipts.map((r) => (
-              <div key={r.value} className="flex w-[300px] shrink-0 flex-col border-r border-border px-8">
-                <div className="text-3xl font-semibold tracking-tight text-primary">{r.value}</div>
-                <div className="mt-1.5 text-sm leading-snug text-muted-foreground">{r.label}</div>
-              </div>
-            ))}
-          </Marquee>
         </section>
 
         {/* ------------------------------------------------ Projects */}
@@ -182,22 +108,9 @@ export function Portfolio() {
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <h2 className="text-4xl font-semibold tracking-tighter md:text-5xl">Selected work.</h2>
-                  <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[15px]">
-                    <span className="text-muted-foreground">MSU XAI paper</span>
-                    <a
-                      href="/research/phishing-url-detection.pdf"
-                      className="font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-current"
-                    >
-                      Phishing URL Detection with Uncertain Training Labels (PDF)
-                    </a>
-                    <a
-                      href="https://phishing-fieldnotes-patrick-selby.pescybers.chatgpt.site/paper"
-                      aria-label="Read the MSU XAI paper as a web page"
-                      className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
-                    >
-                      Web version
-                    </a>
-                  </p>
+                  <a href="#notes" className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+                    Read my AI research notes <ArrowRight size={15} aria-hidden="true" />
+                  </a>
                 </div>
                 <span className="text-sm text-muted-foreground">{shown.length} projects · keep scrolling</span>
               </div>
@@ -218,60 +131,11 @@ export function Portfolio() {
           </HorizontalScroll>
         </div>
 
-        {/* ---------------------------------------------- Experience */}
-        <section id="experience" className="bg-white">
-          <ExperienceChat
-            key={lensKey}
-            roles={pick(work, lens.work)}
-            header={
-              <>
-                <h2 className="text-4xl font-semibold tracking-tighter md:text-5xl">Experience.</h2>
-                <p className="mt-3 text-muted-foreground">Ask me what I have been up to. Keep scrolling and I will tell you.</p>
-              </>
-            }
-          />
-        </section>
-
-        {/* ---------------------------------- Leadership and skills */}
-        <section className="py-24">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4 px-5">
-            <h2 className="text-4xl font-semibold tracking-tighter md:text-5xl">Beyond the code.</h2>
-            <span className="text-sm text-muted-foreground">Swipe or scroll sideways</span>
-          </div>
-          <div
-            key={lensKey}
-            className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-6 pl-[max(20px,calc((100vw-72rem)/2+20px))] pr-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {pick(leadership, lens.leadership).map((r) => (
-              <TiltCard key={r.id} className="w-[min(82vw,380px)] shrink-0 snap-start">
-              <article className="h-full rounded-[28px] border border-border bg-white p-7">
-                <div className="text-sm text-muted-foreground">Leadership · {r.dates}</div>
-                <h3 className="mt-2 text-xl font-semibold tracking-tight">{r.org}</h3>
-                <div className="text-sm text-muted-foreground">{r.role}</div>
-                <p className="mt-4 leading-relaxed">{r.points[0]}</p>
-              </article>
-              </TiltCard>
-            ))}
-            {lens.skills.map((g) => (
-              <TiltCard key={g.group} className="w-[min(82vw,340px)] shrink-0 snap-start">
-              <article className="h-full rounded-[28px] bg-muted p-7">
-                <div className="text-sm text-muted-foreground">Skills</div>
-                <h3 className="mt-2 text-xl font-semibold tracking-tight">{g.group}</h3>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {g.items.map((sk) => (
-                    <Badge key={sk} variant="outline" className="h-7 rounded-full bg-white px-3 text-[13px] font-normal">
-                      {sk}
-                    </Badge>
-                  ))}
-                </div>
-              </article>
-              </TiltCard>
-            ))}
-          </div>
-        </section>
+        <ExperienceStory />
+        <LearningNotes />
 
         {/* --------------------------------------------------- About */}
-        <section id="about" className="bg-white py-24">
+        <section id="about" className="scroll-mt-14 bg-white py-16 sm:py-24">
           <div className="about-grid mx-auto grid max-w-5xl items-center gap-12 px-5 md:grid-cols-[320px_1fr]">
             <Reveal className="about-portrait">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -285,26 +149,32 @@ export function Portfolio() {
               />
             </Reveal>
             <Reveal delay={0.05}>
-              <h2 className="text-4xl font-semibold tracking-tighter md:text-5xl">About me.</h2>
-              <p className="mt-6 text-lg leading-relaxed">
-                I love coding, mostly when it fixes something that gets in my way, or in the way of the people
-                around me.
+              <h2 className="text-4xl font-semibold tracking-tighter md:text-5xl">From Ghana to Grambling.</h2>
+              <p className="mt-5 max-w-[52ch] text-lg leading-relaxed">
+                I grew up in Ghana. I study computer science with a minor in cybersecurity at {profile.school} in Louisiana.
               </p>
-              <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-                Lately that means developer tools and small fixes for my own life as a student. I&apos;m a
-                cybersecurity student at {profile.school}, I love software engineering and cybersecurity, and I
-                was born and raised in Ghana.
-              </p>
-              <dl className="mt-8 grid gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl bg-muted p-4">
-                  <dt className="text-sm text-muted-foreground">Degree</dt>
-                  <dd className="mt-1 font-medium">{profile.degree}</dd>
+              <h3 className="mt-8 border-t border-border pt-5 text-xl font-semibold tracking-tight">On campus</h3>
+              <dl className="community-roles">
+                <div>
+                  <dt>S.E.C.U.R.E. Cybersecurity Club</dt>
+                  <dd>I ran 18 prep sessions and helped 15 students enter their first CTF or hackathon.</dd>
                 </div>
-                <div className="rounded-2xl bg-muted p-4">
-                  <dt className="text-sm text-muted-foreground">What I love</dt>
-                  <dd className="mt-1 font-medium">Software engineering and cybersecurity</dd>
+                <div>
+                  <dt>Team BlackStart</dt>
+                  <dd>I organized Grambling’s team and registered us for the 2026 DOE CyberForce Competition.</dd>
                 </div>
               </dl>
+              <details className="toolbox">
+                <summary>Tools I use <ChevronDown size={16} aria-hidden="true" /></summary>
+                <dl>
+                  {lens.skills.map((group) => (
+                    <div key={group.group}>
+                      <dt>{group.group}</dt>
+                      <dd>{group.items.join(", ")}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
             </Reveal>
           </div>
         </section>
@@ -317,7 +187,6 @@ export function Portfolio() {
           />
           <div className="relative mx-auto max-w-5xl px-5 py-28 text-center">
             <Reveal>
-              <p className="text-lg text-muted-foreground">You made it to the end.</p>
               <h2 className="mt-3 text-5xl font-semibold tracking-tighter text-balance md:text-7xl">Thanks for stopping by.</h2>
               <p className="mx-auto mt-5 max-w-xl text-lg text-muted-foreground">
                 Hiring for summer 2027, building something, or just want to say hi? Reach out.
@@ -352,26 +221,22 @@ export function Portfolio() {
 function Nav({ resume }: { resume: string }) {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-black/5 bg-white/70 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-5">
-        <a href="#top" className="mr-auto text-[15px] font-semibold tracking-tight">
+      <div className="site-nav mx-auto grid min-h-14 max-w-6xl items-center gap-x-3 px-5 sm:flex sm:gap-6">
+        <a href="#top" className="mr-auto inline-flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+          <span aria-hidden="true" className="grid size-7 place-items-center rounded-md bg-[#1949c5] text-[.78rem] font-bold tracking-tight text-white">PS</span>
           Patrick Selby
         </a>
-        <nav className="hidden gap-6 text-sm text-muted-foreground sm:flex" aria-label="Sections">
-          <a href="#projects" className="hover:text-foreground">
-            Work
-          </a>
-          <a href="#experience" className="hover:text-foreground">
-            Experience
-          </a>
-          <a href="#about" className="hover:text-foreground">
-            About
-          </a>
+        <nav className="section-links flex gap-5 text-sm text-muted-foreground sm:gap-6" aria-label="Sections">
+          <a href="#projects">Work</a>
+          <a href="#experience">Story</a>
+          <a href="#notes">Notes</a>
+          <a href="#about">About</a>
         </nav>
         <a
           href={resume}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(buttonVariants({ size: "sm" }), "h-8 rounded-full px-4 text-[13px]")}
+          className={cn(buttonVariants({ size: "sm" }), "nav-resume h-8 rounded-full bg-[#193753] px-4 text-[13px] hover:bg-[#204b74]")}
         >
           Resume
         </a>
@@ -380,61 +245,36 @@ function Nav({ resume }: { resume: string }) {
   );
 }
 
-// The UniQR video already plays in the hero, so its card shows the screenshot.
-const HERO_VIDEO_PROJECT = "uniqr";
-
-function ProjectCard({ project, wide }: { project: Project; wide: boolean }) {
-  const media = project.video && project.id !== HERO_VIDEO_PROJECT ? (
-    <video
-      src={project.video}
-      poster={project.image}
-      className="h-full w-full bg-[#eff0f3] object-contain"
-      muted={!project.videoOnClick}
-      loop={!project.videoOnClick}
-      playsInline
-      controls
-      preload={project.videoOnClick ? "none" : "metadata"}
-      aria-label={`${project.title} demo video`}
-    />
-  ) : project.image ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={project.image}
-      alt={`${project.title} screenshot`}
-      className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover/tilt:scale-[1.06]"
-      loading="lazy"
-    />
-  ) : (
-    <div className="flex h-full w-full items-end bg-[linear-gradient(135deg,#e8f1ff_0%,#f5f5f7_60%)] p-8">
-      <span className="text-4xl font-semibold tracking-tighter text-[#0071e3]/80 md:text-5xl">{project.title}</span>
-    </div>
-  );
+function FeaturedProject({ cyber }: { cyber: boolean }) {
+  const [playing, setPlaying] = useState(false);
 
   return (
-    <article
-      className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-[28px] border border-border bg-white transition-shadow duration-300 hover:shadow-[0_24px_60px_-30px_rgba(0,0,0,0.3)]",
-        wide && "md:grid md:grid-cols-[1.25fr_1fr]"
-      )}
-    >
-      <div className={cn("h-[min(26vh,230px)] overflow-hidden", wide && "md:h-[min(40vh,380px)]")}>{media}</div>
-      <div className="flex flex-1 flex-col p-6 md:p-7">
-        <div className="text-[13px] font-medium text-muted-foreground">{project.stack}</div>
-        <h3 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">{project.title}</h3>
-        <p className="mt-3 leading-relaxed [@media(max-height:700px)]:hidden">{project.summary}</p>
-        <p className="mt-3 font-medium leading-relaxed">{project.result}</p>
-        {project.href && (
-          <a
-            href={project.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-auto inline-flex items-center gap-1 pt-6 text-[15px] font-medium text-primary"
-          >
-            {project.hrefLabel}
-            <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
+    <figure className="featured-project" aria-labelledby="featured-title">
+      <figcaption>
+        <p className="featured-kicker">Featured project</p>
+        <h2 id="featured-title">{cyber ? "ScanSafe" : "UniQR"}</h2>
+        <p>{cyber ? "Check where a QR code leads before opening it." : "Read a QR code right from your screen."}</p>
+      </figcaption>
+      <div className="featured-screen">
+        {cyber ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img src="/assets/scansafe_app.webp" alt="ScanSafe on a phone with a QR code ready to check" width={800} height={800} />
+        ) : playing ? (
+          <video
+            src="/assets/uniqr-demo.mp4" poster="/assets/uniqr.webp" controls autoPlay playsInline
+            aria-label="UniQR launch demo" onEnded={() => setPlaying(false)}
+          />
+        ) : (
+          <button type="button" onClick={() => setPlaying(true)} className="demo-launch" aria-label="Play the 28-second UniQR demo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/uniqr.webp" alt="" width={800} height={450} />
+            <span><Play size={16} fill="currentColor" aria-hidden="true" /> Watch demo <small>0:28</small></span>
+          </button>
         )}
       </div>
-    </article>
+      <a className="featured-repo" href={cyber ? "https://github.com/pat-selby/scan-safe" : "https://github.com/pat-selby/uniqr"}>
+        View project on GitHub <ArrowUpRight size={15} aria-hidden="true" />
+      </a>
+    </figure>
   );
 }
