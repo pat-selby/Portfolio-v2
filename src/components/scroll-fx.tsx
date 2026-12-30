@@ -42,12 +42,12 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   );
 }
 
-/** True on wide, motion-friendly screens, where pinned sideways scrolling works well. */
-function usePinnedLayout() {
+/** Pinned scenes need a roomy viewport and a precise pointing device. */
+export function usePinnedLayout() {
   const reduce = useReducedMotion();
   const [wide, setWide] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 900px)");
+    const mq = window.matchMedia("(min-width: 1024px) and (min-height: 720px) and (hover: hover) and (pointer: fine)");
     const update = () => setWide(mq.matches);
     update();
     mq.addEventListener("change", update);
@@ -98,9 +98,9 @@ export function HorizontalScroll({
 
   if (!pinned) {
     return (
-      <section className={cn("py-20", className)}>
+      <section ref={sectionRef} className={cn("py-20", className)}>
         <div className="mx-auto max-w-6xl px-5">{header}</div>
-        <div className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div role="region" aria-label="Project cards" tabIndex={0} className="mt-10 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {children}
         </div>
         <p className="px-5 text-sm text-muted-foreground">Swipe sideways for more.</p>

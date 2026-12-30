@@ -36,7 +36,7 @@ export function SocialLinks({ size = "md", className }: { size?: "sm" | "md"; cl
           aria-label={label}
           className={cn(
             "group inline-flex items-center gap-2 rounded-full border border-border bg-white font-medium text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-transparent hover:text-white hover:shadow-lg",
-            size === "md" ? "h-12 px-5 text-[15px]" : "h-9 px-3 text-sm",
+            size === "md" ? "h-12 px-5 text-[15px]" : "size-11 justify-center text-sm",
             tint
           )}
         >
@@ -121,7 +121,7 @@ export function FloatingSocials() {
           className={cn(
             "fixed z-40 flex gap-1.5 rounded-full border border-black/5 bg-white/80 p-1.5 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.3)] backdrop-blur-xl",
             // Phones: a pill centered at the bottom. Wide screens: a rail on the left.
-            "bottom-4 left-1/2 -translate-x-1/2 flex-row",
+            "bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 flex-row [@media(max-height:32rem)_and_(pointer:coarse)]:hidden",
             "lg:top-1/2 lg:bottom-auto lg:left-5 lg:-translate-x-0 lg:-translate-y-1/2 lg:flex-col"
           )}
         >
@@ -133,7 +133,7 @@ export function FloatingSocials() {
               aria-label={label}
               title={label}
               className={cn(
-                "group grid size-10 place-items-center rounded-full text-foreground transition-all duration-200 hover:scale-110 hover:text-white",
+                "group grid size-11 place-items-center rounded-full text-foreground transition-all duration-200 hover:scale-110 hover:text-white",
                 tint
               )}
             >
