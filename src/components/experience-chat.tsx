@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { CheckCheck } from "lucide-react";
 
 import { chat, profile, type Role } from "@/lib/content";
 import { cn } from "@/lib/utils";
+import { usePinnedLayout } from "@/components/scroll-fx";
 
 const AVATAR = "/assets/about_avatar.webp";
 // How much page scroll each message gets, in viewport heights.
@@ -45,7 +46,7 @@ function Bubble({ from, children, time }: { from: "me" | "visitor"; children: Re
   return (
     <div
       className={cn(
-        "max-w-[min(440px,74vw)] rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed shadow-sm",
+        "min-w-0 max-w-[min(440px,74vw)] rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed shadow-sm [overflow-wrap:anywhere]",
         mine ? "rounded-bl-md bg-white text-foreground" : "rounded-br-md bg-primary text-primary-foreground"
       )}
     >
@@ -166,7 +167,7 @@ function ChatHeader({ status }: { status: "online" | "typing" }) {
 }
 
 const frame =
-  "flex flex-col overflow-hidden rounded-[32px] border border-border bg-[#eef1f5] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.35)]";
+  "flex min-w-0 flex-col overflow-hidden rounded-[32px] border border-border bg-[#eef1f5] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.35)]";
 const wallpaper = "bg-[radial-gradient(rgba(0,0,0,0.035)_1px,transparent_1px)] [background-size:16px_16px]";
 
 /**
@@ -177,17 +178,14 @@ const wallpaper = "bg-[radial-gradient(rgba(0,0,0,0.035)_1px,transparent_1px)] [
  */
 export function ExperienceChat({ roles, header }: { roles: Role[]; header: ReactNode }) {
   const items = useMemo(() => buildScript(roles), [roles]);
-  const reduce = useReducedMotion();
-  const [animate, setAnimate] = useState(false);
+  const animate = usePinnedLayout();
   const sectionRef = useRef<HTMLDivElement>(null);
   const [t, setT] = useState(0);
-
-  useEffect(() => setAnimate(!reduce), [reduce]);
 
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
   useMotionValueEvent(scrollYProgress, "change", (p) => {
     // Round so React re-renders in small steps, not on every pixel.
-    setT(Math.round(p * items.length * 50) / 50);
+    if (animate) setT(Math.round(p * items.length * 50) / 50);
   });
 
   // The outer div is the same element in both modes, so the scroll tracker

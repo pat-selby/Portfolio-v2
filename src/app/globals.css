@@ -133,6 +133,10 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (width < 64rem), (height < 45rem), (pointer: coarse) {
+  html { scroll-padding-block-start: 3.5rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

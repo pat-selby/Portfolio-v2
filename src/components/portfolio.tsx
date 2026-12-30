@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { ArrowRight, ArrowUpRight, Download, Mail } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Download, Mail } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -111,9 +111,9 @@ export function Portfolio() {
 
             <div className="mt-8 flex flex-col items-center gap-5">
               <Tabs value={lensKey} onValueChange={(v) => choose(v as LensKey)}>
-                <TabsList aria-label="Show my work as" className="h-10 rounded-full bg-muted p-1">
+                <TabsList aria-label="Show my work as" className="rounded-full bg-muted p-1 group-data-horizontal/tabs:h-[52px]">
                   {LENS_KEYS.map((key) => (
-                    <TabsTrigger key={key} value={key} className="rounded-full px-5 text-sm">
+                    <TabsTrigger key={key} value={key} className="h-11 rounded-full px-5 text-sm">
                       {lenses[key].label}
                     </TabsTrigger>
                   ))}
@@ -174,7 +174,7 @@ export function Portfolio() {
         </section>
 
         {/* ------------------------------------------------ Projects */}
-        <div id="projects" className="max-[900px]:scroll-mt-16">
+        <div id="projects">
           <HorizontalScroll
             key={lensKey}
             count={shown.length}
@@ -324,10 +324,10 @@ export function Portfolio() {
               </p>
               <a
                 href={`mailto:${profile.email}`}
-                className="group mt-8 inline-flex items-center gap-2 text-2xl font-medium text-primary md:text-3xl"
+                className="group mt-8 inline-flex min-h-11 max-w-full items-center justify-center gap-2 text-[clamp(1rem,5.7vw,1.5rem)] font-medium text-primary md:text-3xl"
               >
-                {profile.email}
-                <ArrowRight className="size-6 transition-transform group-hover:translate-x-1" />
+                <span className="min-w-0 [overflow-wrap:anywhere]">{profile.email}</span>
+                <ArrowRight className="size-5 shrink-0 transition-transform group-hover:translate-x-1" />
               </a>
               <SocialLinks className="mt-10" />
             </Reveal>
@@ -339,7 +339,7 @@ export function Portfolio() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-8 text-sm text-muted-foreground">
           <span>Patrick Selby · Grambling, LA</span>
           <SocialLinks size="sm" />
-          <a href="#top" className="hover:text-foreground">
+          <a href="#top" className="inline-flex min-h-11 items-center hover:text-foreground">
             Back to top
           </a>
         </div>
@@ -349,29 +349,65 @@ export function Portfolio() {
   );
 }
 
+const sections = [["Work", "#projects"], ["Experience", "#experience"], ["About", "#about"], ["Contact", "#contact"]] as const;
+
 function Nav({ resume }: { resume: string }) {
+  const [open, setOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const dismissOutside = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const desktop = window.matchMedia("(min-width: 40rem)");
+    const dismiss = () => setOpen(false);
+    document.addEventListener("pointerdown", dismissOutside);
+    desktop.addEventListener("change", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside);
+      desktop.removeEventListener("change", dismiss);
+    };
+  }, [open]);
+
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-black/5 bg-white/70 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-5">
-        <a href="#top" className="mr-auto text-[15px] font-semibold tracking-tight">
+    <header ref={header} className="fixed inset-x-0 top-0 z-50 border-b border-black/5 bg-white/85 backdrop-blur-xl"
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          setOpen(false);
+          trigger.current?.focus();
+        }
+      }}
+    >
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:gap-5 sm:px-5">
+        <a href="#top" onClick={() => setOpen(false)} className="mr-auto inline-flex min-h-11 items-center text-[15px] font-semibold tracking-tight">
           Patrick Selby
         </a>
-        <nav className="hidden gap-6 text-sm text-muted-foreground sm:flex" aria-label="Sections">
-          <a href="#projects" className="hover:text-foreground">
-            Work
-          </a>
-          <a href="#experience" className="hover:text-foreground">
-            Experience
-          </a>
-          <a href="#about" className="hover:text-foreground">
-            About
-          </a>
+        <button ref={trigger} type="button" aria-expanded={open} aria-controls="portfolio-nav"
+          onClick={() => setOpen(!open)}
+          className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-medium sm:hidden">
+          Menu <ChevronDown aria-hidden="true" className={cn("size-4 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
+        </button>
+        <nav id="portfolio-nav" aria-label="Sections" className={cn(
+          "absolute top-full right-3 left-3 mt-1 grid rounded-2xl border border-border bg-white p-2 text-sm font-medium shadow-lg sm:static sm:m-0 sm:flex sm:gap-4 sm:border-0 sm:bg-transparent sm:p-0 sm:font-normal sm:shadow-none",
+          !open && "hidden"
+        )}>
+          {sections.map(([name, href]) => (
+            <a key={href} href={href} onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center rounded-xl px-3 text-muted-foreground hover:bg-muted hover:text-foreground sm:px-1 sm:hover:bg-transparent">
+              {name}
+            </a>
+          ))}
         </nav>
         <a
           href={resume}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(buttonVariants({ size: "sm" }), "h-8 rounded-full px-4 text-[13px]")}
+          onClick={() => setOpen(false)}
+          className={cn(buttonVariants({ size: "sm" }), "h-11 rounded-full px-4 text-[13px]")}
         >
           Resume
         </a>
@@ -421,7 +457,7 @@ function ProjectCard({ project, wide }: { project: Project; wide: boolean }) {
       <div className="flex flex-1 flex-col p-6 md:p-7">
         <div className="text-[13px] font-medium text-muted-foreground">{project.stack}</div>
         <h3 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">{project.title}</h3>
-        <p className="mt-3 leading-relaxed [@media(max-height:700px)]:hidden">{project.summary}</p>
+        <p className="mt-3 leading-relaxed">{project.summary}</p>
         <p className="mt-3 font-medium leading-relaxed">{project.result}</p>
         {project.href && (
           <a
