@@ -1,0 +1,146 @@
+.deck {
+  position: relative;
+  background: var(--surface-alt);
+  color: var(--ink);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: var(--nav-clearance);
+}
+.deck[data-scrub="true"] {
+  height: calc(var(--stage-height) + clamp(9rem, 28svh, 15rem) + var(--steps) * clamp(12rem, 36svh, 21rem));
+}
+.stage {
+  container-type: inline-size;
+  width: 100%;
+  background: var(--surface-alt);
+  padding-block: clamp(1.1rem, 3.8svh, 2.3rem) clamp(1.1rem, 3.5svh, 2rem);
+}
+.deck[data-scrub="true"] .stage {
+  min-height: calc(100svh - var(--nav-clearance) - 3px);
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.heading, .controls {
+  width: min(68rem, calc(100% - 5rem));
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.heading h2 { font-size: clamp(2.4rem, 4.3vw, 4.5rem); font-weight: 590; letter-spacing: -.065em; line-height: 1; }
+.heading a {
+  display: inline-flex; align-items: center; gap: .35rem; min-height: 44px;
+  font-size: .89rem; font-weight: 550; color: var(--primary);
+}
+.heading a:hover { text-decoration: underline; text-underline-offset: .22em; }
+.rail {
+  --card: min(68cqw, 53rem);
+  --fold: 0;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: clamp(1.1rem, 2.1cqw, 2rem);
+  padding: clamp(2.4rem, 5.6svh, 3.4rem) calc((100cqw - var(--card)) / 2);
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.rail::-webkit-scrollbar { display: none; }
+.deck[data-scrub="true"] .rail { scroll-snap-type: none; }
+.deck[data-scrub="true"] .rail[data-manual="true"] { scroll-snap-type: x mandatory; }
+.rail[data-phase="fan"] { overflow-x: hidden; touch-action: pan-y pinch-zoom; }
+.slot {
+  flex: 0 0 var(--card); min-width: 0; position: relative; z-index: var(--order);
+  display: grid; scroll-snap-align: center;
+}
+.sleeve {
+  position: relative;
+  display: grid;
+  border-radius: 1.65rem;
+  background: var(--surface);
+  box-shadow: 0 .3rem .85rem -.45rem color-mix(in srgb, var(--ink) 20%, transparent);
+  transform: translate3d(calc(var(--fold) * var(--fold-x, 0px)), calc(var(--fold) * var(--layer) * 2px), 0)
+    rotate(calc(var(--fold) * var(--angle, 0deg)))
+    scale(calc(1 - var(--fold) * var(--layer) * .032));
+}
+.face { min-width: 0; display: grid; }
+.ordinal {
+  pointer-events: none; position: absolute; top: .7rem; right: .7rem;
+  display: grid; place-items: center; min-width: 1.83rem; height: 1.4rem;
+  border-radius: .35rem; background: var(--ink); color: var(--surface);
+  font: 550 .7rem/1 var(--font-geist-mono), monospace;
+}
+.slot:nth-child(even) .ordinal { background: var(--primary); }
+.peek { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; cursor: pointer; }
+.controls { width: min(53rem, 68%); }
+.selectWrap {
+  display: flex; align-items: center; min-width: 0; position: relative;
+  gap: .55rem; min-height: 44px;
+}
+.count { color: var(--ink-muted); white-space: nowrap; font: .74rem/1 var(--font-geist-mono), monospace; }
+.selectWrap select {
+  appearance: none; min-width: 0; max-width: 100%;
+  cursor: pointer; min-height: 44px; padding: .3rem 1.2rem .3rem .3rem;
+  font-size: .9rem; font-weight: 570; text-overflow: ellipsis; color: var(--ink);
+}
+.selectWrap svg { position: absolute; right: .1rem; pointer-events: none; color: var(--primary); }
+.arrows { display: flex; flex: none; gap: .5rem; }
+.arrows button {
+  display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line);
+  border-radius: 100%; color: var(--ink); background: var(--surface); cursor: pointer;
+}
+.arrows button:hover:enabled { border-color: var(--primary); color: var(--primary); }
+.arrows button:disabled { opacity: .42; cursor: default; }
+.deck :is(select, button, a):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+@media (min-width: 760px) {
+  .face article { display: grid; grid-template-columns: 1fr 1.03fr; min-height: clamp(17.8rem, 40svh, 25rem); }
+  .face article > :first-child { height: 100%; min-height: 0; }
+  .face article > :nth-child(2) { justify-content: center; padding: clamp(1.3rem, 2.65cqw, 2.55rem); }
+  .face article > :nth-child(2) > a { margin-top: .55rem; }
+}
+@media (min-width: 760px) and (max-width: 999px) {
+  .rail { --card: 76cqw; }
+  .controls { width: 76%; }
+}
+@media (min-width: 760px) and (max-height: 760px) {
+  .stage { padding-block: .95rem; }
+  .heading h2 { font-size: clamp(2.4rem, 3.8vw, 3.15rem); }
+  .face article > :nth-child(2) { padding: 1.45rem; }
+}
+@media (max-width: 759px) {
+  .stage { padding-block: 1.35rem 1.2rem; }
+  .heading, .controls { width: calc(100% - 2.5rem); }
+  .heading { align-items: baseline; flex-wrap: wrap; gap: .1rem .8rem; }
+  .heading h2 { font-size: clamp(2rem, 7.4vw, 2.7rem); }
+  .heading a { font-size: .77rem; min-height: 2rem; }
+  .rail {
+    --card: min(calc(100cqw - 3.5rem), 29rem);
+    gap: .85rem;
+    padding-block: 1.65rem 1.5rem;
+  }
+  .face article > :first-child { height: clamp(9.4rem, 22svh, 12.5rem); }
+  .face article > :nth-child(2) { padding: 1.05rem 1.15rem .95rem; }
+  .face article h3 { font-size: 1.5rem; line-height: 1.1; margin-top: .35rem; }
+  .face article p:not(:first-child) { font-size: .92rem; line-height: 1.45; margin-top: .5rem; }
+  .face article a { padding-top: .5rem; }
+  .selectWrap { gap: .25rem; }
+  .count { font-size: .68rem; }
+  .selectWrap select { font-size: .8rem; }
+  .arrows { gap: .2rem; }
+}
+@media (max-width: 359px) {
+  .heading, .controls { width: calc(100% - 2rem); gap: .3rem; }
+  .stage { padding-block: .95rem; }
+  .heading { align-items: center; }
+  .heading h2 { font-size: 1.88rem; }
+  .rail { --card: calc(100cqw - 3rem); padding-block: 1.2rem; }
+  .face article > :first-child { height: 9.25rem; }
+  .count { display: none; }
+  .selectWrap { flex: 1; }
+  .selectWrap select { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sleeve { transform: none; }
+}

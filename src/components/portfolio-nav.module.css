@@ -1,0 +1,210 @@
+.header {
+  position: fixed;
+  z-index: 50;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+
+.glass {
+  --nav-progress: 0;
+  width: 100%;
+  margin-inline: auto;
+  border: 1px solid transparent;
+  border-bottom-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  pointer-events: auto;
+  transition: width 360ms cubic-bezier(.2,.7,.2,1), transform 360ms cubic-bezier(.2,.7,.2,1),
+    border-radius 360ms ease, background-color 280ms ease, border-color 280ms ease, box-shadow 280ms ease;
+}
+
+.glass[data-floating="true"] {
+  width: min(calc(100% - 2rem), 72.5rem);
+  transform: translateY(10px);
+  border-color: color-mix(in srgb, var(--ink) 13%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 73%, transparent);
+  box-shadow: 0 6px 26px color-mix(in srgb, var(--surface-dark) 10%, transparent);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: clamp(.65rem, 1.75vw, 1.5rem);
+  max-width: 72.5rem;
+  min-height: 3.7rem;
+  margin-inline: auto;
+  padding: .12rem clamp(.85rem, 2vw, 1.5rem);
+}
+.name { margin-inline-end: auto; font-size: 1.04rem; font-weight: 650; letter-spacing: -.045em; white-space: nowrap; }
+.links { display: flex; align-items: center; gap: .2rem; font-size: .87rem; }
+.links a { display: grid; align-items: center; min-height: 2.7rem; padding-inline: .72rem; color: var(--ink-muted); }
+.links a[aria-current], .links a:hover, .name:hover { color: var(--primary); }
+.links a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .42em; }
+.resume, .menuButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .38rem;
+  min-height: 2.25rem;
+  padding-inline: 1.03rem;
+  border-radius: 999px;
+  font-size: .84rem;
+  font-weight: 600;
+}
+.resume { background: var(--surface-dark); color: var(--surface); }
+.resume:hover { background: var(--primary); }
+.menuButton { display: none; cursor: pointer; color: var(--ink); border: 1px solid var(--line); }
+.portrait {
+  --portrait-mark-size: 3.2rem;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--portrait-mark-size);
+  height: var(--portrait-mark-size);
+  border-radius: 50%;
+}
+.header :is(a,button):focus-visible, .drawer :is(a,button):focus-visible, .rail a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.rail {
+  --rail-ink: color-mix(in srgb, var(--ink) 42%, var(--surface));
+  --rail-current: var(--primary);
+  position: fixed;
+  z-index: 35;
+  inset: 50% auto auto clamp(0px, calc((100vw - 72rem) / 10), 14px);
+  transform: translateY(-50%);
+  display: grid;
+  width: 24px;
+  touch-action: none;
+  transition: opacity 180ms ease;
+}
+.rail[data-dark="true"], .drawer[data-dark="true"] {
+  --rail-ink: color-mix(in srgb, var(--surface) 68%, transparent);
+  --rail-current: color-mix(in srgb, var(--primary) 25%, var(--surface));
+}
+.rail a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 24px;
+  padding-inline-start: 2px;
+}
+.tick {
+  display: block;
+  width: 10px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--rail-ink);
+  transition: width 180ms ease, background-color 180ms ease;
+}
+.rail a[data-short="true"] .tick { width: 6px; }
+.rail a[aria-current] .tick, .rail a[data-preview="true"] .tick { width: 20px; background: var(--rail-current); }
+.tip {
+  position: absolute;
+  left: calc(100% + 5px);
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0;
+  padding: .35rem .68rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 3px 11px color-mix(in srgb, var(--surface-dark) 8%, transparent);
+  font-size: .74rem;
+  line-height: 1.2;
+  font-weight: 550;
+  pointer-events: none;
+  transition: opacity 130ms ease;
+}
+.rail a:focus-visible .tip, .rail a[data-preview="true"] .tip { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .rail a:hover .tip { opacity: 1; }
+  .rail a:hover .tick { background: var(--rail-current); }
+}
+:global(body):has(dialog[open]) .rail { opacity: 0; pointer-events: none; }
+
+.drawer {
+  --drawer-ink: var(--ink);
+  --drawer-rule: color-mix(in srgb, var(--drawer-ink) 19%, transparent);
+  --drawer-active: var(--primary);
+  --drawer-tint: color-mix(in srgb, var(--accent-soft) 78%, transparent);
+  --drawer-fill: color-mix(in srgb, var(--surface) 60%, transparent);
+  --rail-ink: color-mix(in srgb, var(--drawer-ink) 48%, transparent);
+  position: fixed;
+  inset: max(12px, env(safe-area-inset-top)) 12px auto auto;
+  width: min(22rem, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top));
+  padding: .75rem 1rem .95rem;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border: 1px solid color-mix(in srgb, var(--surface) 57%, transparent);
+  border-radius: 1.9rem;
+  color: var(--drawer-ink);
+  background: var(--drawer-fill);
+  box-shadow: 0 14px 54px color-mix(in srgb, var(--surface-dark) 16%, transparent), inset 0 1px 0 color-mix(in srgb, var(--surface) 38%, transparent);
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  transform-origin: top right;
+}
+.drawer[data-dark="true"] {
+  --drawer-ink: var(--surface);
+  --drawer-active: var(--rail-current);
+  --drawer-fill: color-mix(in srgb, var(--surface-dark) 70%, transparent);
+  --drawer-tint: color-mix(in srgb, var(--surface) 14%, transparent);
+  border-color: color-mix(in srgb, var(--surface) 26%, transparent);
+}
+.drawer::-webkit-scrollbar { display: none; }
+.drawer :is(a,button):focus-visible { outline-color: var(--drawer-active); }
+.drawer::backdrop { background: color-mix(in srgb, var(--surface-dark) 12%, transparent); backdrop-filter: blur(2px); }
+:global(html):has(.drawer[open]) { overflow: hidden; }
+.drawerHead { display: flex; align-items: center; justify-content: space-between; padding-inline-start: .65rem; }
+.drawerHead h2 { font-weight: 650; font-size: 1.18rem; letter-spacing: -.04em; }
+.drawerHead button {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border-radius: 50%; cursor: pointer;
+}
+.drawerRows { margin-block: .35rem .75rem; }
+.drawerRows a { display: flex; align-items: center; gap: .85rem; min-height: 46px; padding-inline: .75rem; border-radius: .8rem; font-size: .99rem; }
+.drawerRows a[aria-current] { color: var(--drawer-active); background: var(--drawer-tint); font-weight: 620; }
+.drawerRows a[aria-current] .tick { width: 24px; background: currentColor; }
+.drawerRows small { margin-inline-start: auto; font-size: .68rem; font-weight: 600; }
+.drawerHead button:hover, .drawerRows a:hover { background: var(--drawer-tint); }
+.drawerActions { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; padding-top: .75rem; border-top: 1px solid var(--drawer-rule); }
+.drawerActions a { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 42px; padding-inline: .35rem; font-size: .82rem; font-weight: 560; }
+.drawerActions a:first-child { padding-inline: .85rem; border-radius: 999px; color: var(--surface); background: var(--primary); }
+.drawerActions a:not(:first-child):hover { text-decoration: underline; text-underline-offset: .2em; }
+
+@media (max-width: 720px) {
+  .glass[data-floating="true"] { width: calc(100% - 16px); }
+  .bar { min-height: 3.4rem; gap: .55rem; padding: .12rem .7rem .12rem 1rem; }
+  .portrait { --portrait-mark-size: 3rem; }
+  .links, .resume { display: none; }
+  .menuButton { display: inline-flex; min-height: 2.48rem; padding-inline: .75rem; }
+  .rail { inset-inline-start: auto; inset-inline-end: 0; }
+  .rail a { justify-content: flex-end; padding: 0 2px 0 0; }
+  .rail .tick { width: 7px; }
+  .rail a[data-short="true"] .tick { width: 4px; }
+  .rail a[aria-current] .tick, .rail a[data-preview="true"] .tick { width: 13px; }
+  .tip { right: calc(100% + 2px); left: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drawer[open] { animation: menuIn 220ms cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes menuIn { from { opacity: 0; transform: translateY(-5px) scale(.97); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass, .rail, .tick, .tip { transition: none; }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass[data-floating="true"], .drawer { background: var(--surface); }
+  .drawer[data-dark="true"] { background: var(--surface-dark); }
+}

@@ -1,0 +1,43 @@
+@property --patrick-smile-progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.mark {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--portrait-mark-size, 3.25rem);
+  aspect-ratio: 1;
+  background: url("/assets/portrait-mark-base.webp") center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* Only the lips and cheeks change. The 88 × 48 patch fits the 222px portrait. */
+.mark::after {
+  --patrick-smile-progress: clamp(0, var(--nav-progress, 0), 1);
+  content: "";
+  position: absolute;
+  left: calc(64 / 222 * 100%);
+  top: calc(109 / 222 * 100%);
+  width: calc(88 / 222 * 100%);
+  height: calc(48 / 222 * 100%);
+  background: url("/assets/portrait-mark-smile.webp") center top / 100% 1700% no-repeat;
+  animation: smile 1s steps(16, end) both paused;
+  animation-delay: calc(var(--patrick-smile-progress) * -1s);
+  transition: --patrick-smile-progress 140ms ease-out;
+}
+
+@keyframes smile {
+  from { background-position-y: 0%; }
+  to { background-position-y: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark::after {
+    animation: none;
+    transition: none;
+    background-position-y: 100%;
+  }
+}
