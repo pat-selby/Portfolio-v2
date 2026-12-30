@@ -26,7 +26,7 @@ export const lenses: Record<
     headline: ["I build the tools", "I wish I had."],
     sub: "I’m a computer science student at Grambling State. I build tools that save people time, and I’m learning how AI can help developers catch security problems early.",
     resume: "/resume/patrick-selby-resume-swe.pdf",
-    projects: ["casebook", "uniqr", "release-trust", "packetshield", "scansafe", "kairo", "cloudcampus", "risk", "linux-ir"],
+    projects: ["readaloud", "casebook", "uniqr", "release-trust", "packetshield", "scansafe", "kairo", "cloudcampus", "risk", "linux-ir"],
     skills: [
       { group: "Languages", items: ["Python", "C++20", "TypeScript", "SQL", "Bash", "Kotlin"] },
       { group: "Security", items: ["MITRE ATT&CK", "Log correlation", "STRIDE", "Wireshark", "HMAC", "TLS/mTLS"] },
@@ -50,7 +50,7 @@ export const lenses: Record<
     headline: ["I make everyday", "tasks easier."],
     sub: "I made UniQR so I could read a QR code without reaching for my phone. With CloudCampus, I used OCR to spare someone the work of retyping a document.",
     resume: "/resume/patrick-selby-resume-swe.pdf",
-    projects: ["release-trust", "uniqr", "casebook", "packetshield", "cloudcampus", "kairo"],
+    projects: ["readaloud", "release-trust", "uniqr", "casebook", "packetshield", "cloudcampus", "kairo"],
     skills: [
       { group: "Languages", items: ["Python", "C++20", "TypeScript", "SQL"] },
       { group: "Apps & data", items: ["React", "PostgreSQL", "OpenCV"] },
@@ -73,6 +73,16 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  {
+    id: "readaloud",
+    title: "ReadAloud",
+    stack: "Python · PySide6 · SQLite",
+    summary: "I built ReadAloud for my church media team. When a preacher calls out a Bible verse, the app finds it and puts it on the congregation’s screen.",
+    result: "The team can run it offline, preview the next reading, and change verses from a floating microphone control.",
+    image: "/assets/readaloud-studio.webp",
+    href: "https://readaloud-studio.higgsfield.app/",
+    hrefLabel: "Visit ReadAloud",
+  },
   {
     id: "casebook",
     title: "CloudTrail Casebook",
