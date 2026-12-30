@@ -80,7 +80,7 @@ export const projects: Project[] = [
     summary: "I built ReadAloud for my church media team. When a preacher calls out a Bible verse, the app finds it and puts it on the congregation’s screen.",
     result: "The team can run it offline, preview the next reading, and change verses from a floating microphone control.",
     image: "/assets/readaloud-studio.webp",
-    href: "https://readaloud-studio.higgsfield.app/",
+    href: "/readaloud/",
     hrefLabel: "Visit ReadAloud",
   },
   {
