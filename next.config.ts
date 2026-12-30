@@ -1,7 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  skipTrailingSlashRedirect: true,
+  async rewrites() {
+    return [
+      { source: "/readaloud", destination: "/readaloud/index.html" },
+      { source: "/readaloud/", destination: "/readaloud/index.html" },
+    ];
+  },
 };
 
 export default nextConfig;
