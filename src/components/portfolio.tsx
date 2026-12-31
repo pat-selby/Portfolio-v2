@@ -6,13 +6,14 @@ import { ArrowRight, Download, Mail } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
+  featuredProjects,
   intro,
   leadership,
   lenses,
+  otherProjects,
   pick,
   portfolioLens,
   profile,
-  projects,
   receipts,
   work,
   type LensKey,
@@ -63,7 +64,7 @@ function PortfolioPage({ initialLens }: { initialLens: LensKey }) {
     links[next].focus();
   }
   const lens = lenses[lensKey];
-  const shown = pick(projects, lens.projects);
+  const shown = [...featuredProjects, ...pick(otherProjects, lens.projects)];
 
   return (
     <>
@@ -120,11 +121,27 @@ function PortfolioPage({ initialLens }: { initialLens: LensKey }) {
               </div>
             </div>
 
-            {/* Product-shot frame: the real UniQR launch video. */}
-            <figure className="portfolio-film-frame">
-              <div className="portfolio-film-surface"><PortfolioFilm /></div>
-              <figcaption><strong>UniQR</strong><span>On-screen QR scanning · 28-second film</span></figcaption>
-            </figure>
+            <section id="featured" className="portfolio-featured" aria-labelledby="featured-title">
+              <h2 id="featured-title">Featured projects</h2>
+              <div className="portfolio-highlights">
+                {featuredProjects.map(({ id, title, video, image, href, highlight }) => (
+                  <article key={id} className="portfolio-highlight">
+                    {video ? (
+                      <PortfolioFilm src={video} poster={image} label={`${title} launch video`} />
+                    ) : (
+                      // The adjacent title and link describe the project.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={highlight.poster ?? image} alt="" width={640} height={360} />
+                    )}
+                    <div className="portfolio-highlight-copy">
+                      <h3>{title}</h3>
+                      <p>{highlight.description}</p>
+                      <ProjectLink href={highlight.href ?? href} title={title} label={highlight.action} />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
           </div>
         </section>
 
