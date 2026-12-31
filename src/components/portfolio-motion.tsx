@@ -182,7 +182,7 @@ export function ResultsStrip({ children }: { children: ReactNode }) {
   );
 }
 
-export function PortfolioFilm() {
+export function PortfolioFilm({ src, poster, label }: { src: string; poster: string; label: string }) {
   const { reduced } = usePortfolioMotion();
   const film = useRef<HTMLVideoElement>(null);
   const previous = useRef(reduced);
@@ -192,8 +192,8 @@ export function PortfolioFilm() {
   }, [reduced]);
 
   return (
-    <video ref={film} src="/assets/uniqr-demo.mp4" poster="/assets/uniqr.webp"
+    <video ref={film} src={src} poster={poster}
       className="mx-auto aspect-video w-full object-contain" controls playsInline
-      preload="none" aria-label="UniQR launch video" />
+      preload="none" aria-label={label} />
   );
 }

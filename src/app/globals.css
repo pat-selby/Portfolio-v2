@@ -193,16 +193,45 @@ html {
 .portfolio-lenses a { display: inline-grid; place-items: center; border-radius: 99px; min-height: 44px; padding-inline: 1.08rem; font-weight: 550; font-size: .9rem; color: #344a5f; }
 .portfolio-lenses a[aria-current] { background: var(--folio-ink); color: white; }
 .portfolio-lenses a:hover:not([aria-current]) { background: #deebf6; }
-.portfolio-film-frame { min-width: 0; margin: 0; }
-.portfolio-film-surface {
-  padding: clamp(10px, 1.6vw, 23px);
-  border: 1px solid #ffffffc9; border-radius: clamp(20px, 2.4vw, 36px);
-  background: linear-gradient(145deg, #f9fcffb3, #aebfd6ab);
-  box-shadow: 0 25px 66px -34px #1d3b6163, inset 0 1px 0 white;
+.portfolio-featured { min-width: 0; scroll-margin-block-start: 5rem; }
+.portfolio-featured h2 {
+  margin: 0 0 .85rem .3rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--folio-muted);
 }
-.portfolio-film-surface video { display: block; width: 100%; aspect-ratio: 16/9; border-radius: max(10px, 1.3vw); background: #182635; }
-.portfolio-film-frame figcaption { display: flex; align-items: baseline; gap: .65rem; margin: .8rem .6rem 0; font-size: .875rem; color: var(--folio-muted); }
-.portfolio-film-frame figcaption strong { color: var(--folio-ink); font-size: 1rem; }
+.portfolio-highlights { display: grid; gap: .85rem; }
+.portfolio-highlight {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(.85rem, 1.55vw, 1.5rem);
+  padding: .65rem;
+  border: 1px solid #c3d1de;
+  border-radius: 22px;
+  background: #ffffffd9;
+  box-shadow: 0 12px 32px -22px #28436060, inset 0 1px 0 white;
+}
+.portfolio-highlight > :is(video, img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 13px;
+  background: #152230;
+}
+.portfolio-highlight > video { position: relative; z-index: 1; }
+.portfolio-highlight > img { object-fit: cover; }
+.portfolio-highlight-copy { padding: .35rem .6rem .1rem 0; }
+.portfolio-highlight h3 { font-size: clamp(1.4rem, 2vw, 1.9rem); font-weight: 600; line-height: 1.15; letter-spacing: -.045em; }
+.portfolio-highlight p { margin-top: .35rem; color: var(--folio-muted); font-size: .95rem; line-height: 1.45; }
+.portfolio-highlight .pf-project-link { padding-top: 0; color: #20588c; }
+.portfolio-highlight .pf-project-link::after { content: ""; position: absolute; inset: 0; border-radius: 22px; }
+.portfolio-highlight .pf-project-link:focus-visible::after,
+.portfolio-highlight video:focus-visible { outline: 3px solid #20588c; outline-offset: 3px; }
+.portfolio-highlight:has(a:hover) .pf-project-link { text-decoration: underline; text-underline-offset: 3px; }
 .portfolio-leadership { padding-block: clamp(3.2rem, 7vw, 6rem); background: var(--folio-paper); }
 .portfolio-leadership-cards {
   margin-top: 2rem; display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x proximity;
@@ -230,11 +259,19 @@ html {
     }
   }
 }
-@media (max-width: 799px) {
+@media (max-width: 999px) {
   .portfolio-hero-layout { grid-template-columns: 1fr; gap: 2rem; padding: 5.8rem max(1.35rem, 6vw) 2.2rem; }
   .portfolio-intro h1 { font-size: clamp(2.9rem, 9.5vw, 4.6rem); max-width: 14ch; }
-  .portfolio-intro, .portfolio-film-frame { width: 100%; max-width: 37rem; margin-inline: auto; }
+  .portfolio-intro, .portfolio-featured { width: 100%; max-width: 45rem; margin-inline: auto; }
   .portfolio-actions > div { justify-content: start; }
+  .portfolio-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portfolio-highlight { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: start; gap: .45rem; }
+  .portfolio-highlight-copy { display: flex; height: 100%; flex-direction: column; padding: .4rem .55rem 0; }
+}
+@media (max-width: 599px) {
+  .portfolio-highlights { grid-template-columns: 1fr; }
+}
+@media (max-width: 799px) {
   .portfolio-leadership-cards { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: min(79vw, 22rem); gap: .75rem; }
   .portfolio-leadership-cards > div { width: 100%; }
 }

@@ -38,7 +38,7 @@ export const lenses: Record<
     headline: "I fix the pain points I live with.",
     sub: "I love coding, mostly when it solves something that matters to me and the people around me. Lately that means dev tools for my life as a student.",
     resume: "/resume/patrick-selby-resume-swe.pdf",
-    projects: ["readaloud", "uniqr", "packetshield", "scansafe", "kairo", "cloudcampus", "risk", "linux-ir"],
+    projects: ["packetshield", "scansafe", "kairo", "cloudcampus", "risk", "linux-ir"],
     work: ["ai4all", "codepath-swe", "aiot", "hydroficient", "cyberforce"],
     leadership: ["gca", "tigerhacks", "colorstack"],
     skills: [
@@ -66,7 +66,7 @@ export const lenses: Record<
     headline: "I love coding. Fast tools, mostly.",
     sub: "Python, C++20, and CUDA projects with real benchmarks behind them, plus releases you can download.",
     resume: "/resume/patrick-selby-resume-swe.pdf",
-    projects: ["readaloud", "uniqr", "packetshield", "kairo"],
+    projects: ["packetshield", "kairo"],
     work: ["codepath-swe", "ai4all"],
     leadership: ["tigerhacks", "colorstack", "gca-swe"],
     skills: [
@@ -98,17 +98,13 @@ export type Project = {
   hrefLabel?: string;
 };
 
-export const projects: Project[] = [
-  {
-    id: "readaloud",
-    title: "ReadAloud",
-    stack: "Python · PySide6 · SQLite",
-    summary: "I built ReadAloud for my church media team. When a preacher calls out a Bible verse, the app finds it and puts it on the congregation’s screen.",
-    result: "The team can run it offline, preview the next reading, and change verses from a floating microphone control.",
-    image: "/assets/readaloud-studio.webp",
-    href: "/readaloud/",
-    hrefLabel: "Visit ReadAloud",
-  },
+type FeaturedProject = Project & {
+  image: string;
+  href: string;
+  highlight: { description: string; action: string; href?: string; poster?: string };
+};
+
+export const featuredProjects: FeaturedProject[] = [
   {
     id: "uniqr",
     title: "UniQR",
@@ -119,7 +115,30 @@ export const projects: Project[] = [
     image: "/assets/uniqr.webp",
     href: "https://github.com/pat-selby/uniqr",
     hrefLabel: "Code",
+    highlight: {
+      description: "Scan a QR code right on your laptop screen.",
+      action: "Explore UniQR",
+      href: "https://pat-selby.github.io/uniqr/",
+    },
   },
+  {
+    id: "readaloud",
+    title: "ReadAloud",
+    stack: "Python · PySide6 · SQLite",
+    summary: "I built ReadAloud for my church media team. When a preacher calls out a Bible verse, the app finds it and puts it on the congregation’s screen.",
+    result: "The team can run it offline, preview the next reading, and change verses from a floating microphone control.",
+    image: "/assets/readaloud-studio.webp",
+    href: "/readaloud/",
+    hrefLabel: "Visit ReadAloud",
+    highlight: {
+      description: "Project Bible verses as the preacher calls them out.",
+      action: "Preview ReadAloud",
+      poster: "/readaloud/hero-small.webp",
+    },
+  },
+];
+
+export const otherProjects: Project[] = [
   {
     id: "packetshield",
     title: "PacketShield",
@@ -331,5 +350,5 @@ export const chat = {
 export const intro = {
   greeting: "Hey, I'm Patrick Selby.",
   lookingFor: "Summer 2027 internships in cybersecurity and software.",
-  soFar: "UniQR, PacketShield, ScanSafe, and a team 2nd place at Grambling's Hack Day.",
+  soFar: "I built UniQR for my laptop and ReadAloud for my church media team.",
 };
