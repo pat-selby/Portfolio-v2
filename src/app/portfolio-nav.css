@@ -221,6 +221,11 @@ body:has(dialog[open]) .pf-index { visibility: hidden; pointer-events: none; }
   .pf-index a:is([aria-current], [data-hint], :focus-visible, :hover) .pf-index-line { width: 16px; }
   .pf-index-name { left: auto; right: 100%; }
 }
+@media (max-width: 360px) {
+  .pf-bar { gap: 4px; }
+  .pf-brand { gap: 6px; }
+  .pf-resume { padding-inline: 9px; }
+}
 .pf-chrome[data-still], .pf-chrome[data-still] *, .pf-index[data-still] *,
 .pf-drawer[data-still], .pf-drawer[data-still] * { transition: none !important; animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
