@@ -257,10 +257,10 @@ function PortfolioPage({ initialLens }: { initialLens: LensKey }) {
             <div ref={portrait.slot} className="about-portrait-slot"><div ref={portrait.pin} className="about-portrait">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/about_avatar.webp"
+                src={profile.portrait}
                 alt="Patrick Selby"
-                width={682}
-                height={1024}
+                width={900}
+                height={1350}
                 className="aspect-[4/5] w-full max-w-[320px] rounded-[28px] object-cover object-top shadow-[0_24px_60px_-28px_rgba(0,0,0,0.35)]"
                 loading="lazy"
               />

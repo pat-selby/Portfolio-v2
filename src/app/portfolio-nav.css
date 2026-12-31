@@ -77,11 +77,13 @@ html:has(.pf-drawer[open]) { overflow: hidden; }
 }
 .pf-brand {
   margin-inline-end: auto;
+  gap: 8px;
   font-size: 17px;
   font-weight: 650;
   letter-spacing: -.045em;
   white-space: nowrap;
 }
+.pf-brand img { flex: none; border-radius: 50%; }
 .pf-primary { display: flex; align-items: center; gap: 8px; }
 .pf-chrome[data-enhanced] .pf-fallback-link { display: none; }
 .pf-primary a, .pf-menu-links a {

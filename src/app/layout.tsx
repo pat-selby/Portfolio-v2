@@ -24,14 +24,14 @@ export const metadata: Metadata = {
     description,
     url: "/",
     siteName: "Patrick Selby",
-    images: [{ url: "/og.png", width: 1200, height: 630 }],
+    images: [{ url: "/og.png?v=2", width: 1200, height: 630 }],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: "Patrick Selby",
     description,
-    images: ["/og.png"],
+    images: ["/og.png?v=2"],
   },
 };
 
