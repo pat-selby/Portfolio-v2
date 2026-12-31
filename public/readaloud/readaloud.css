@@ -269,6 +269,11 @@ dialog p{font-size:13px;color:#d4dbe0;padding:13px 20px 18px}
   .hero-lead h1{font-size:clamp(48px,15svh,68px)}
   .hero-lead p{font-size:15px;max-width:54ch;margin-top:12px}.hero-kicker{margin-bottom:12px}
 }
+@media(min-width:951px) and (max-height:580px){
+  .hero-body{min-height:100svh;padding-block:84px 28px}
+  .hero-lead h1{font-size:clamp(58px,16svh,90px)}
+  .hero-kicker{margin-bottom:16px}.hero-lead p{margin-top:17px}.hero-ctas{margin-top:20px}
+}
 @media(hover:none){.btn:hover{transform:none}}
 html[data-reduced-motion]{scroll-behavior:auto}
 html[data-reduced-motion] *,html[data-reduced-motion] *::before,html[data-reduced-motion] *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
