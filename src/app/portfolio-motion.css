@@ -1,0 +1,49 @@
+html[data-reduced-motion],
+html[data-reduced-motion] * {
+  scroll-behavior: auto !important;
+}
+
+html[data-reduced-motion] *,
+html[data-reduced-motion] *::before,
+html[data-reduced-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* The server renders every result in reading order, even without JavaScript. */
+.portfolio-results {
+  margin-inline: auto;
+  max-width: 90rem;
+}
+.portfolio-results ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1.25rem 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.portfolio-results li { min-width: 0; }
+.portfolio-results li > * {
+  width: auto;
+  height: 100%;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+}
+.portfolio-results[data-flow] {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.portfolio-results[data-flow]::-webkit-scrollbar { display: none; }
+.portfolio-results[data-flow] ul {
+  display: flex;
+  flex: none;
+  min-width: 100%;
+}
+.portfolio-results[data-flow] li { flex: 1 0 18.75rem; }
+.portfolio-results:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}

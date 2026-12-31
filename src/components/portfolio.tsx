@@ -1,17 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { ArrowRight, ArrowUpRight, ChevronDown, Download, Mail } from "lucide-react";
+import { useEffect, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { ArrowRight, Download, Mail } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   intro,
   leadership,
   lenses,
   pick,
+  portfolioLens,
   profile,
   projects,
   receipts,
@@ -21,167 +20,135 @@ import {
 } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { ExperienceChat } from "@/components/experience-chat";
-import { FloatingSocials, SocialLinks, Typewriter } from "@/components/socials";
-import { DriftCard, HorizontalScroll, Marquee, SmoothScroll, TiltCard, ZoomIn } from "@/components/scroll-fx";
+import { SocialLinks } from "@/components/socials";
+import { DriftCard, HorizontalScroll, TiltCard } from "@/components/scroll-fx";
+import { PortfolioFilm, PortfolioMotionProvider, ResultsStrip } from "@/components/portfolio-motion";
+import { PortfolioNav } from "@/components/portfolio-nav";
+import { ProjectLink } from "@/components/project-link";
+import { useSectionPin } from "@/components/use-section-pin";
 
 const LENS_KEYS: LensKey[] = ["general", "cyber", "swe"];
-const spring = { type: "spring" as const, stiffness: 120, damping: 20 };
 
-/** Slides content up as it enters the viewport. Transform only, so nothing is
- *  ever hidden from a screenshot, a slow device, or a reader with JS off. */
-function Reveal({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
-  return (
-    <motion.div
-      className={className}
-      initial={{ y: 28 }}
-      whileInView={{ y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ ...spring, delay }}
-    >
-      {children}
-    </motion.div>
-  );
+export function Portfolio({ initialLens }: { initialLens: LensKey }) {
+  return <PortfolioMotionProvider><PortfolioPage initialLens={initialLens} /></PortfolioMotionProvider>;
 }
 
-export function Portfolio() {
-  // Server renders General; ?lens=cyber is read after mount so a link sent
-  // with an application opens on the right view.
-  const [lensKey, setLensKey] = useState<LensKey>("general");
+function PortfolioPage({ initialLens }: { initialLens: LensKey }) {
+  const portrait = useSectionPin("paired");
+  const [lensKey, setLensKey] = useState<LensKey>(initialLens);
 
   useEffect(() => {
-    const fromUrl = new URLSearchParams(window.location.search).get("lens");
-    if (fromUrl && (LENS_KEYS as string[]).includes(fromUrl)) setLensKey(fromUrl as LensKey);
+    const restore = () => setLensKey(portfolioLens(new URLSearchParams(location.search).get("lens")));
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
   }, []);
 
-  const choose = (key: LensKey) => {
-    setLensKey(key);
+  const choose = (event: MouseEvent<HTMLAnchorElement>, key: LensKey) => {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    if (key === lensKey) return;
     const url = new URL(window.location.href);
     url.searchParams.set("lens", key);
-    window.history.replaceState(null, "", url);
+    window.history.pushState(null, "", url);
+    setLensKey(key);
   };
 
+  function moveFocus(event: KeyboardEvent<HTMLElement>) {
+    const links = [...event.currentTarget.querySelectorAll("a")];
+    const index = links.indexOf(document.activeElement as HTMLAnchorElement);
+    if (index < 0) return;
+    const next = { ArrowRight: (index + 1) % links.length, ArrowLeft: (index + links.length - 1) % links.length, Home: 0, End: links.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    links[next].focus();
+  }
   const lens = lenses[lensKey];
   const shown = pick(projects, lens.projects);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <SmoothScroll>
-      <Nav resume={lens.resume} />
-      <FloatingSocials />
+    <>
+      <PortfolioNav resume={lens.resume} />
 
-      <main id="top" className="overflow-x-clip">
+      <main id="top" tabIndex={-1} aria-labelledby="portfolio-title" className="portfolio-main overflow-x-clip">
         {/* ---------------------------------------------------- Hero */}
-        <section className="relative overflow-hidden">
-          {/* Soft Stripe-style color wash behind the hero. */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 -top-40 h-[560px] bg-[radial-gradient(60%_60%_at_50%_0%,rgba(0,113,227,0.14),transparent_70%)]"
-          />
-          <div className="relative mx-auto max-w-5xl px-5 pt-28 pb-14 text-center md:pt-36">
-            <Badge variant="secondary" className="mx-auto h-7 rounded-full border border-border bg-white px-3 text-[13px] font-medium">
-              <span className="mr-1.5 inline-block size-1.5 rounded-full bg-emerald-500" />
-              Open to summer 2027 internships
-            </Badge>
+        <section className="portfolio-hero">
+          <div className="portfolio-hero-layout">
+            <div className="portfolio-intro">
+              <Badge variant="secondary" className="h-7 rounded-full border border-border bg-white px-3 text-[13px] font-medium">
+                <span className="mr-1.5 inline-block size-1.5 rounded-full bg-emerald-500" />
+                Open to summer 2027 internships
+              </Badge>
 
-            <h1 className="mx-auto mt-6 max-w-4xl text-5xl font-semibold leading-[1.02] tracking-tighter text-balance md:text-7xl">
-              <Typewriter text={intro.greeting} />
-            </h1>
+              <h1 id="portfolio-title">
+                {intro.greeting}
+              </h1>
 
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.p
-                key={lensKey}
-                initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
-                transition={{ duration: 0.32 }}
-                className="mx-auto mt-5 max-w-3xl text-2xl font-medium tracking-tight text-balance md:text-4xl"
-              >
-                {lens.headline}
-              </motion.p>
-            </AnimatePresence>
+              <p key={lensKey} className="portfolio-headline">{lens.headline}</p>
 
-            <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{lens.sub}</p>
+              <p className="portfolio-subtitle">{lens.sub}</p>
 
-            <dl className="mx-auto mt-6 grid max-w-2xl gap-2 text-left text-[15px] sm:grid-cols-[auto_1fr] sm:gap-x-4">
-              <dt className="font-medium text-primary">Looking for</dt>
-              <dd className="text-muted-foreground">{intro.lookingFor}</dd>
-              <dt className="font-medium text-primary">So far</dt>
-              <dd className="text-muted-foreground">{intro.soFar}</dd>
-            </dl>
+              <dl className="portfolio-details">
+                <dt className="font-medium text-primary">Looking for</dt>
+                <dd className="text-muted-foreground">{intro.lookingFor}</dd>
+                <dt className="font-medium text-primary">So far</dt>
+                <dd className="text-muted-foreground">{intro.soFar}</dd>
+              </dl>
 
-            <div className="mt-8 flex flex-col items-center gap-5">
-              <Tabs value={lensKey} onValueChange={(v) => choose(v as LensKey)}>
-                <TabsList aria-label="Show my work as" className="rounded-full bg-muted p-1 group-data-horizontal/tabs:h-[52px]">
-                  {LENS_KEYS.map((key) => (
-                    <TabsTrigger key={key} value={key} className="h-11 rounded-full px-5 text-sm">
-                      {lenses[key].label}
-                    </TabsTrigger>
+              <div className="portfolio-actions">
+                <nav className="portfolio-lenses" aria-label="Portfolio views" onKeyDown={moveFocus}>
+                  {LENS_KEYS.map(key => (
+                    <a key={key} href={"?lens=" + key} aria-current={key === lensKey ? "page" : undefined} onClick={event => choose(event, key)}>{lenses[key].label}</a>
                   ))}
-                </TabsList>
-              </Tabs>
+                </nav>
 
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <a
-                  href={`mailto:${profile.email}`}
-                  className={cn(buttonVariants({ size: "lg" }), "h-11 rounded-full px-6 text-[15px] hover:bg-primary/90")}
-                >
-                  <Mail /> Get in touch
-                </a>
-                <a
-                  href={lens.resume}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 rounded-full bg-white px-6 text-[15px]")}
-                >
-                  <Download /> Resume
-                </a>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <a
+                    href={`mailto:${profile.email}`}
+                    className={cn(buttonVariants({ size: "lg" }), "h-11 rounded-full px-6 text-[15px] hover:bg-primary/90")}
+                  >
+                    <Mail /> Get in touch
+                  </a>
+                  <a
+                    href={lens.resume}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 rounded-full bg-white px-6 text-[15px]")}
+                  >
+                    <Download /> Resume
+                  </a>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Product-shot frame: the real UniQR launch video. */}
-          <div className="relative mx-auto max-w-5xl px-5 pb-20">
-            <ZoomIn className="border border-border bg-[#eff0f3] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.35)]">
-              <video
-                src="/assets/uniqr-demo.mp4"
-                poster="/assets/uniqr.webp"
-                className="mx-auto aspect-video w-full object-contain"
-                autoPlay
-                muted
-                loop
-                playsInline
-                controls
-                preload="metadata"
-                aria-label="UniQR launch video"
-              />
-            </ZoomIn>
-            <p className="mt-4 text-center text-sm text-muted-foreground">
-              UniQR reads QR codes on your screen. 28-second launch video.
-            </p>
+            {/* Product-shot frame: the real UniQR launch video. */}
+            <figure className="portfolio-film-frame">
+              <div className="portfolio-film-surface"><PortfolioFilm /></div>
+              <figcaption><strong>UniQR</strong><span>On-screen QR scanning · 28-second film</span></figcaption>
+            </figure>
           </div>
         </section>
 
         {/* --------------------------------------------------- Stats */}
         <section aria-label="Results" className="border-y border-border bg-white py-8">
-          <Marquee>
+          <ResultsStrip>
             {receipts.map((r) => (
               <div key={r.value} className="flex w-[300px] shrink-0 flex-col border-r border-border px-8">
                 <div className="text-3xl font-semibold tracking-tight text-primary">{r.value}</div>
                 <div className="mt-1.5 text-sm leading-snug text-muted-foreground">{r.label}</div>
               </div>
             ))}
-          </Marquee>
+          </ResultsStrip>
         </section>
 
         {/* ------------------------------------------------ Projects */}
-        <div id="projects">
+        <div id="projects" role="region" tabIndex={-1} aria-labelledby="projects-title" data-section-tone="dark">
           <HorizontalScroll
             key={lensKey}
             count={shown.length}
             header={
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <h2 className="text-4xl font-semibold tracking-tighter md:text-5xl">Selected work.</h2>
+                  <h2 id="projects-title" className="text-4xl font-semibold tracking-tighter md:text-5xl">Selected work.</h2>
                   <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[15px]">
                     <span className="text-muted-foreground">MSU XAI paper</span>
                     <a
@@ -199,7 +166,6 @@ export function Portfolio() {
                     </a>
                   </p>
                 </div>
-                <span className="text-sm text-muted-foreground">{shown.length} projects · keep scrolling</span>
               </div>
             }
           >
@@ -219,28 +185,26 @@ export function Portfolio() {
         </div>
 
         {/* ---------------------------------------------- Experience */}
-        <section id="experience" className="bg-white">
+        <section id="experience" tabIndex={-1} aria-labelledby="experience-title" className="bg-white">
           <ExperienceChat
             key={lensKey}
             roles={pick(work, lens.work)}
             header={
               <>
-                <h2 className="text-4xl font-semibold tracking-tighter md:text-5xl">Experience.</h2>
-                <p className="mt-3 text-muted-foreground">Ask me what I have been up to. Keep scrolling and I will tell you.</p>
+                <h2 id="experience-title" className="text-4xl font-semibold tracking-tighter md:text-5xl">Experience.</h2>
               </>
             }
           />
         </section>
 
         {/* ---------------------------------- Leadership and skills */}
-        <section className="py-24">
+        <section id="leadership" tabIndex={-1} aria-labelledby="leadership-title" className="portfolio-leadership">
           <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4 px-5">
-            <h2 className="text-4xl font-semibold tracking-tighter md:text-5xl">Beyond the code.</h2>
-            <span className="text-sm text-muted-foreground">Swipe or scroll sideways</span>
+            <h2 id="leadership-title" className="text-4xl font-semibold tracking-tighter md:text-5xl">Beyond the code.</h2>
           </div>
           <div
             key={lensKey}
-            className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-6 pl-[max(20px,calc((100vw-72rem)/2+20px))] pr-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            role="region" aria-label="Leadership and skills" tabIndex={0} className="portfolio-leadership-cards"
           >
             {pick(leadership, lens.leadership).map((r) => (
               <TiltCard key={r.id} className="w-[min(82vw,380px)] shrink-0 snap-start">
@@ -271,9 +235,9 @@ export function Portfolio() {
         </section>
 
         {/* --------------------------------------------------- About */}
-        <section id="about" className="bg-white py-24">
+        <section id="about" tabIndex={-1} aria-labelledby="about-title" className="bg-white py-24">
           <div className="about-grid mx-auto grid max-w-5xl items-center gap-12 px-5 md:grid-cols-[320px_1fr]">
-            <Reveal className="about-portrait">
+            <div ref={portrait.slot} className="about-portrait-slot"><div ref={portrait.pin} className="about-portrait">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/about_avatar.webp"
@@ -283,9 +247,9 @@ export function Portfolio() {
                 className="aspect-[4/5] w-full max-w-[320px] rounded-[28px] object-cover object-top shadow-[0_24px_60px_-28px_rgba(0,0,0,0.35)]"
                 loading="lazy"
               />
-            </Reveal>
-            <Reveal delay={0.05}>
-              <h2 className="text-4xl font-semibold tracking-tighter md:text-5xl">About me.</h2>
+            </div></div>
+            <div className="portfolio-reveal">
+              <h2 id="about-title" className="text-4xl font-semibold tracking-tighter md:text-5xl">About me.</h2>
               <p className="mt-6 text-lg leading-relaxed">
                 I love coding, mostly when it fixes something that gets in my way, or in the way of the people
                 around me.
@@ -305,20 +269,19 @@ export function Portfolio() {
                   <dd className="mt-1 font-medium">Software engineering and cybersecurity</dd>
                 </div>
               </dl>
-            </Reveal>
+            </div>
           </div>
         </section>
 
         {/* ------------------------------------------------- Contact */}
-        <section id="contact" className="relative overflow-hidden">
+        <section id="contact" tabIndex={-1} aria-labelledby="contact-title" className="portfolio-contact relative">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-[420px] bg-[radial-gradient(60%_60%_at_50%_100%,rgba(0,113,227,0.12),transparent_70%)]"
           />
-          <div className="relative mx-auto max-w-5xl px-5 py-28 text-center">
-            <Reveal>
-              <p className="text-lg text-muted-foreground">You made it to the end.</p>
-              <h2 className="mt-3 text-5xl font-semibold tracking-tighter text-balance md:text-7xl">Thanks for stopping by.</h2>
+          <div className="relative mx-auto max-w-5xl px-5 py-20 text-center">
+            <div className="portfolio-reveal">
+              <h2 id="contact-title" className="text-5xl font-semibold tracking-tighter text-balance md:text-7xl">Get in touch.</h2>
               <p className="mx-auto mt-5 max-w-xl text-lg text-muted-foreground">
                 Hiring for summer 2027, building something, or just want to say hi? Reach out.
               </p>
@@ -330,12 +293,12 @@ export function Portfolio() {
                 <ArrowRight className="size-5 shrink-0 transition-transform group-hover:translate-x-1" />
               </a>
               <SocialLinks className="mt-10" />
-            </Reveal>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-border">
+      <footer className="portfolio-footer" data-section-tone="dark">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-8 text-sm text-muted-foreground">
           <span>Patrick Selby · Grambling, LA</span>
           <SocialLinks size="sm" />
@@ -344,79 +307,12 @@ export function Portfolio() {
           </a>
         </div>
       </footer>
-      </SmoothScroll>
-    </MotionConfig>
+    </>
   );
 }
 
-const sections = [["Work", "#projects"], ["Experience", "#experience"], ["About", "#about"], ["Contact", "#contact"]] as const;
 
-function Nav({ resume }: { resume: string }) {
-  const [open, setOpen] = useState(false);
-  const header = useRef<HTMLElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const dismissOutside = (event: PointerEvent) => {
-      if (!header.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const desktop = window.matchMedia("(min-width: 40rem)");
-    const dismiss = () => setOpen(false);
-    document.addEventListener("pointerdown", dismissOutside);
-    desktop.addEventListener("change", dismiss);
-    return () => {
-      document.removeEventListener("pointerdown", dismissOutside);
-      desktop.removeEventListener("change", dismiss);
-    };
-  }, [open]);
-
-  return (
-    <header ref={header} className="fixed inset-x-0 top-0 z-50 border-b border-black/5 bg-white/85 backdrop-blur-xl"
-      onBlur={(event) => {
-        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
-      onKeyDown={(event) => {
-        if (open && event.key === "Escape") {
-          setOpen(false);
-          trigger.current?.focus();
-        }
-      }}
-    >
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:gap-5 sm:px-5">
-        <a href="#top" onClick={() => setOpen(false)} className="mr-auto inline-flex min-h-11 items-center text-[15px] font-semibold tracking-tight">
-          Patrick Selby
-        </a>
-        <button ref={trigger} type="button" aria-expanded={open} aria-controls="portfolio-nav"
-          onClick={() => setOpen(!open)}
-          className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-medium sm:hidden">
-          Menu <ChevronDown aria-hidden="true" className={cn("size-4 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
-        </button>
-        <nav id="portfolio-nav" aria-label="Sections" className={cn(
-          "absolute top-full right-3 left-3 mt-1 grid rounded-2xl border border-border bg-white p-2 text-sm font-medium shadow-lg sm:static sm:m-0 sm:flex sm:gap-4 sm:border-0 sm:bg-transparent sm:p-0 sm:font-normal sm:shadow-none",
-          !open && "hidden"
-        )}>
-          {sections.map(([name, href]) => (
-            <a key={href} href={href} onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center rounded-xl px-3 text-muted-foreground hover:bg-muted hover:text-foreground sm:px-1 sm:hover:bg-transparent">
-              {name}
-            </a>
-          ))}
-        </nav>
-        <a
-          href={resume}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => setOpen(false)}
-          className={cn(buttonVariants({ size: "sm" }), "h-11 rounded-full px-4 text-[13px]")}
-        >
-          Resume
-        </a>
-      </div>
-    </header>
-  );
-}
-
-// The UniQR video already plays in the hero, so its card shows the screenshot.
+// The UniQR film is in the hero, so its card shows the screenshot.
 const HERO_VIDEO_PROJECT = "uniqr";
 
 function ProjectCard({ project, wide }: { project: Project; wide: boolean }) {
@@ -459,17 +355,7 @@ function ProjectCard({ project, wide }: { project: Project; wide: boolean }) {
         <h3 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">{project.title}</h3>
         <p className="mt-3 leading-relaxed">{project.summary}</p>
         <p className="mt-3 font-medium leading-relaxed">{project.result}</p>
-        {project.href && (
-          <a
-            href={project.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-auto inline-flex items-center gap-1 pt-6 text-[15px] font-medium text-primary"
-          >
-            {project.hrefLabel}
-            <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
-        )}
+        {project.href && <ProjectLink href={project.href} title={project.title} label={project.hrefLabel ?? project.title} />}
       </div>
     </article>
   );
