@@ -1,45 +1,15 @@
 "use strict";
 
 const element = (id) => document.getElementById(id);
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-function setupMenu() {
-  const trigger = document.querySelector(".menu");
-  const nav = element("site-nav");
-  const setOpen = (open) => {
-    trigger.setAttribute("aria-expanded", String(open));
-    trigger.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
-    nav.classList.toggle("is-open", open);
-  };
-  trigger.addEventListener("click", () => {
-    const opening = !nav.classList.contains("is-open");
-    setOpen(opening);
-    if (opening) nav.querySelector("a").focus();
-  });
-  nav.addEventListener("focusout", (event) => {
-    if (event.relatedTarget && !nav.contains(event.relatedTarget) && event.relatedTarget !== trigger) setOpen(false);
-  });
-  document.addEventListener("click", (e) => {
-    if (!trigger.contains(e.target)) setOpen(false);
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && nav.classList.contains("is-open")) {
-      setOpen(false);
-      trigger.focus();
-    }
-  });
-  matchMedia("(max-width: 680px)").addEventListener("change", () => setOpen(false));
-}
+const motionReduced = () => document.documentElement.hasAttribute("data-reduced-motion");
 
 function setupVideos() {
   const hero = document.querySelector(".hero-motion");
-  const control = document.querySelector(".motion-toggle");
   const dialog = element("film");
   const player = element("product-film");
   const launch = document.querySelector("[data-film]");
   const network = navigator.connection;
   let onScreen = false;
-  let userPaused = false;
   let failed = false;
   let tryCueOnClose = false;
   const chapterButtons = Array.from(document.querySelectorAll(".film-controls [data-time]"));
@@ -60,31 +30,22 @@ function setupVideos() {
     tryCueOnClose = true;
     dialog.close();
   });
-  function showPlaybackState() {
-    const verb = hero.paused ? "Play" : "Pause";
-    control.dataset.paused = String(hero.paused);
-    control.setAttribute("aria-label", verb + " background motion");
-    control.querySelector(".motion-copy").textContent = verb + " motion";
-  }
   function sync() {
-    control.hidden = reducedMotion.matches || Boolean(network?.saveData) || failed;
-    if (control.hidden || !onScreen || document.hidden || dialog.open || userPaused) {
+    const still = motionReduced() || Boolean(network?.saveData) || failed;
+    if (still || !onScreen || document.hidden || document.querySelector("dialog[open]")) {
       hero.pause();
-      if (control.hidden) hero.classList.remove("playing");
-    } else {
-      if (!hero.hasAttribute("src")) hero.src = hero.dataset.src;
-      hero.play().catch(showPlaybackState);
+      if (still) hero.classList.remove("playing");
+      return;
     }
-    showPlaybackState();
+    if (!hero.hasAttribute("src")) hero.src = hero.dataset.src;
+    hero.play().catch(() => { /* The photograph remains visible when autoplay is unavailable. */ });
   }
-  hero.addEventListener("playing", () => {
-    hero.classList.add("playing");
-    showPlaybackState();
-  });
+  hero.addEventListener("playing", () => hero.classList.add("playing"));
   hero.addEventListener("error", () => { failed = true; sync(); });
-  control.addEventListener("click", () => { userPaused = !hero.paused; sync(); });
   document.addEventListener("visibilitychange", sync);
-  reducedMotion.addEventListener("change", sync);
+  window.addEventListener("readaloud:motionchange", sync);
+  window.addEventListener("readaloud:drawerchange", sync);
+  window.addEventListener("readaloud:modalchange", sync);
   network?.addEventListener("change", sync);
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => {
@@ -124,32 +85,6 @@ function setupVideos() {
       element("run-cue").focus({ preventScroll: true });
     } else launch.focus({ preventScroll: true });
     sync();
-  });
-}
-
-function setupWorkspace() {
-  const tabs = Array.from(document.querySelectorAll(".workspace-tabs [role=tab]"));
-  function select(index) {
-    tabs.forEach((tab, i) => {
-      const active = i === index;
-      tab.tabIndex = active ? 0 : -1;
-      tab.setAttribute("aria-selected", String(active));
-      element(tab.getAttribute("aria-controls")).hidden = !active;
-    });
-  }
-  tabs.forEach((tab, index) => {
-    tab.addEventListener("click", () => select(index));
-    tab.addEventListener("keydown", (e) => {
-      const destination = {
-        ArrowLeft: (index + tabs.length - 1) % tabs.length,
-        ArrowRight: (index + 1) % tabs.length,
-        Home: 0, End: tabs.length - 1
-      }[e.key];
-      if (destination === undefined) return;
-      e.preventDefault();
-      select(destination);
-      tabs[destination].focus();
-    });
   });
 }
 
@@ -197,7 +132,7 @@ function setupDemo() {
     if (voiced) synthesis?.cancel();
     approve.hidden = true;
     run.setAttribute("aria-disabled", "false");
-    element("run-label").textContent = "Play sample cue";
+    element("run-label").textContent = "Run cue";
     phase = "ready";
     progress.dataset.current = phase;
     status("Sample transcript", "“" + spokenCue() + "”");
@@ -218,7 +153,7 @@ function setupDemo() {
     element("announce").textContent = label() + " is live.";
     approve.hidden = true;
     run.setAttribute("aria-disabled", "false");
-    element("run-label").textContent = "Replay sample cue";
+    element("run-label").textContent = "Run again";
     if (restoreFocus) run.focus({ preventScroll: true });
   }
   function showPreview() {
@@ -231,9 +166,9 @@ function setupDemo() {
     approve.hidden = !(approval.checked || passingMention);
     if (!approve.hidden) {
       run.setAttribute("aria-disabled", "false");
-      element("run-label").textContent = "Replay sample cue";
+      element("run-label").textContent = "Run again";
     } else {
-      timeout = setTimeout(sendLive, reducedMotion.matches ? 250 : 800);
+      timeout = setTimeout(sendLive, motionReduced() ? 250 : 800);
     }
   }
   choices.forEach((button, i) => button.addEventListener("click", () => {
@@ -262,7 +197,7 @@ function setupDemo() {
     phase = "reading";
     progress.dataset.current = phase;
     run.setAttribute("aria-disabled", "true");
-    element("run-label").textContent = "Playing sample…";
+    element("run-label").textContent = "Reading cue…";
     const cue = spokenCue();
     const words = cue.split(" ");
     if (voiced && voice) {
@@ -270,7 +205,7 @@ function setupDemo() {
       spoken.voice = voice;
       synthesis.speak(spoken);
     }
-    let count = reducedMotion.matches ? words.length : 0;
+    let count = motionReduced() ? words.length : 0;
     function revealWords() {
       count = Math.min(count + 1, words.length);
       status("Sample transcript", "“" + words.slice(0, count).join(" ") + (count === words.length ? "”" : "…"));
@@ -278,11 +213,11 @@ function setupDemo() {
     }
     revealWords();
   });
+  document.querySelector(".console").hidden = false;
+  document.querySelector(".demo-fallback").hidden = true;
 }
 
-setupMenu();
 setupVideos();
-setupWorkspace();
 setupDemo();
 if ("IntersectionObserver" in window) {
   const reveal = new IntersectionObserver((entries) => {

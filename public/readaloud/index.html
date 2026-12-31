@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101214">
   <title>ReadAloud | Live Scripture for Church Media Teams</title>
   <meta name="description" content="Follow the sermon and project Scripture from one Windows laptop. Explore ReadAloud Studio, try a sample reading, and request access for your church.">
@@ -17,22 +17,31 @@
   <link rel="icon" type="image/png" href="/readaloud/media/readaloud.png">
   <link rel="preload" as="font" href="/readaloud/media/geist-regular.ttf" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/readaloud/readaloud.css">
+  <link rel="stylesheet" href="/readaloud/workspace.css">
+  <script src="/readaloud/navigation.js" defer></script>
   <script src="/readaloud/readaloud.js" defer></script>
+  <script src="/readaloud/workspace.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="top">
+  <header class="top is-on-dark">
     <div class="wrap top-inner">
       <a class="brand" href="#main" aria-label="ReadAloud home"><img src="/readaloud/media/readaloud.png" alt="" width="33" height="33"><span>ReadAloud</span></a>
       <nav aria-label="Main navigation" id="site-nav">
         <a href="#demo">Live demo</a><a href="#workspace">Workspace</a><a href="#questions">FAQ</a>
       </nav>
-      <a class="nav-cta" href="#access">Get ReadAloud <span aria-hidden="true">↗</span></a>
-      <button class="menu" type="button" aria-label="Open navigation" aria-controls="site-nav" aria-expanded="false"><i></i><i></i></button>
+      <a class="nav-cta" href="#access">Get access <span aria-hidden="true">↗</span></a>
+      <button class="menu" type="button" aria-label="Open navigation" aria-haspopup="dialog" aria-controls="mobileDrawer" aria-expanded="false" hidden><i></i><i></i></button>
     </div>
   </header>
-  <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
+  <nav id="sectionRail" class="section-rail" aria-label="Page sections" hidden></nav>
+  <dialog id="mobileDrawer" class="nav-drawer" aria-labelledby="drawer-title">
+    <div class="drawer-head"><strong id="drawer-title">ReadAloud</strong><button id="close-drawer" class="drawer-close" type="button" aria-label="Close navigation"><span aria-hidden="true">×</span></button></div>
+    <nav class="drawer-links" aria-label="Sections"></nav>
+    <label class="motion-option"><input type="checkbox" id="reduce-motion"> Reduce motion</label>
+  </dialog>
+  <main id="main" tabindex="-1">
+    <section class="hero" id="overview" data-tone="dark" aria-labelledby="hero-title">
       <picture class="hero-picture"><source srcset="/readaloud/hero-small.webp" media="(max-width: 700px)"><img src="/readaloud/hero.webp" alt="" fetchpriority="high" width="1824" height="1026"></picture>
       <video class="hero-motion" muted playsinline loop aria-hidden="true" tabindex="-1" preload="none" data-src="/readaloud/hero-loop.mp4"></video>
       <div class="hero-shade"></div>
@@ -40,12 +49,12 @@
         <div class="hero-lead">
           <div class="eyebrow hero-kicker"><span class="signal-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> Live scripture projection</div>
           <h1 id="hero-title"><span>Scripture,</span><span>on cue<span class="blue-period">.</span></span></h1>
-          <p>From the preacher’s voice to the congregation’s screen. Follow the sermon and project the verse from one Windows laptop.</p>
-          <div class="hero-ctas"><a class="btn primary" href="#demo">Try the live demo <span aria-hidden="true">↗</span></a><a class="film-link" data-film href="/readaloud/media/readaloud-film.mp4"><span class="play-circle" aria-hidden="true"><i></i></span> Watch film</a></div>
+          <p>When the preacher calls a passage, ReadAloud finds it. Preview it on your Windows laptop and send it to the congregation’s screen.</p>
+          <div class="hero-ctas"><a class="btn primary" href="#demo">Try the demo <span aria-hidden="true">↗</span></a><a class="film-link" data-film href="/readaloud/media/readaloud-film.mp4"><span class="play-circle" aria-hidden="true"><i></i></span> Watch film</a></div>
         </div>
-        <div class="hero-foot">
-          <a class="scroll-link" href="#demo"><span aria-hidden="true">↓</span> Explore the studio</a>
-          <button class="motion-toggle" type="button" hidden aria-label="Pause background motion"><span class="pause-icon" aria-hidden="true"></span><span class="motion-copy">Pause motion</span></button>
+        <div class="hero-cue" aria-hidden="true">
+          <div class="cue-frame cue-frame-spoken"><span class="cue-kicker"><span class="signal-mark"><i></i><i></i><i></i><i></i><i></i></span> Spoken cue</span><span class="cue-quote">“Ephesians chapter two, verse ten.”</span></div>
+          <div class="cue-frame cue-frame-live"><span class="cue-kicker"><i class="on-air"></i> Audience screen</span><span class="cue-quote">Ephesians <b>2:10</b></span></div>
         </div>
       </div>
     </section>
@@ -53,14 +62,15 @@
     <section id="demo" class="demo-section section-pad" aria-labelledby="demo-title">
       <div class="wrap">
         <div class="section-top reveal">
-          <div><div class="eyebrow dark-kicker"><i></i> Interactive demo</div><h2 id="demo-title">Take the controls.</h2></div>
-          <p>Try three moments from a Sunday service. You choose what reaches the screen. Your microphone stays off.</p>
+          <div><div class="eyebrow dark-kicker"><i></i> Interactive demo</div><h2 id="demo-title">At the controls.</h2></div>
+          <p>Run a sample reading, request a translation, or queue a passing mention. Your microphone stays off.</p>
         </div>
-        <div class="console reveal">
+        <p class="demo-fallback">The interactive demo needs JavaScript. <a href="/readaloud/media/readaloud-film.mp4">Watch the product film</a> or <a href="#workspace">browse the workspace</a>.</p>
+        <div class="console reveal" hidden>
           <div class="console-top"><span><span class="signal-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> ReadAloud Studio</span><div class="console-tools"><button id="voice-toggle" class="voice-toggle" type="button" aria-pressed="false" aria-label="Read sample cue aloud" hidden>Voice off</button><span class="sim-label">Browser demo</span></div></div>
           <div class="console-grid">
             <div class="cue-controls">
-              <p class="micro">Choose a moment</p>
+              <p class="micro">Service cues</p>
               <div class="cue-list" role="group" aria-label="Service scenarios">
                 <button class="cue is-selected" type="button" data-cue="0" aria-pressed="true"><span class="cue-name"><strong>Call up a passage</strong><small>Ephesians 2:10</small></span><i aria-hidden="true">↗</i></button>
                 <button class="cue" type="button" data-cue="1" aria-pressed="false"><span class="cue-name"><strong>Ask for a translation</strong><small>Psalm 119:105</small></span><i aria-hidden="true">↗</i></button>
@@ -70,7 +80,7 @@
                 <label>Translation<select id="edition"><option value="WEB">WEB</option><option value="BSB">BSB</option></select></label>
                 <label class="approval"><input type="checkbox" id="approval"><span>Approve before Live</span></label>
               </div>
-              <button id="run-cue" class="btn primary" type="button"><span class="play-small" aria-hidden="true"></span><span id="run-label">Play sample cue</span></button>
+              <button id="run-cue" class="btn primary" type="button"><span class="play-small" aria-hidden="true"></span><span id="run-label">Run cue</span></button>
             </div>
             <div class="cue-output">
               <div class="audience-monitor" id="demo-slide">
@@ -86,27 +96,50 @@
       </div>
     </section>
 
-    <section id="workspace" class="work-section section-pad" aria-labelledby="work-title">
-      <div class="wrap">
-        <div class="section-top reveal">
-          <div><div class="eyebrow dark-kicker"><i></i> The workspace</div><h2 id="work-title">At the media desk.</h2></div>
-          <p>Keep the controls on the laptop. Give the congregation a clean screen with just the passage.</p>
-        </div>
-        <div class="workspace-tabs" role="tablist" aria-label="Workspace views">
-          <button id="tab-studio" type="button" role="tab" aria-selected="true" aria-controls="panel-studio" tabindex="0">Studio</button>
-          <button id="tab-mini" type="button" role="tab" aria-selected="false" aria-controls="panel-mini" tabindex="-1">Mini mic</button>
-          <button id="tab-audience" type="button" role="tab" aria-selected="false" aria-controls="panel-audience" tabindex="-1">Audience screen</button>
-        </div>
-        <div class="gallery" id="gallery">
-          <div id="panel-studio" class="panel" role="tabpanel" aria-labelledby="tab-studio" tabindex="0"><div class="gallery-art studio-art"><img src="/readaloud/media/studio.webp" alt="ReadAloud Studio with Ephesians 2:10 in Preview and Live, the scripture queue, transcript and Bible reader." loading="lazy" width="1512" height="900"></div><div class="gallery-caption"><strong>Studio</strong><span>Search, queue, compare translations and follow the chapter in one window.</span></div></div>
-          <div id="panel-mini" class="panel" role="tabpanel" aria-labelledby="tab-mini" tabindex="0" hidden><div class="gallery-art mini-art"><img src="/readaloud/media/mini.webp" alt="Expanded ReadAloud mini mic showing Preview, Send live, and the previous and next verse controls." loading="lazy" width="258" height="286"></div><div class="gallery-caption"><strong>Mini mic</strong><span>Keep your notes open. The floating controller stays within reach over other apps.</span></div></div>
-          <div id="panel-audience" class="panel" role="tabpanel" aria-labelledby="tab-audience" tabindex="0" hidden><div class="gallery-art audience-art"><img src="/readaloud/media/audience.webp" alt="The congregation’s full-screen Ephesians 2:10 slide in the World English Bible, over the Teton Range." loading="lazy" width="1280" height="720"></div><div class="gallery-caption"><strong>Audience screen</strong><span>Choose the external display once. Live verses and service slides appear there.</span></div></div>
+    <section id="workspace" class="desk-chapter" aria-labelledby="work-title">
+      <div class="desk-track">
+        <div class="desk-stage">
+          <div class="wrap desk-inner">
+            <div class="desk-heading">
+              <div><div class="eyebrow dark-kicker"><i></i> The workspace</div><h2 id="work-title">At the media desk.</h2></div>
+              <p>Keep the controls on the laptop. Give the congregation a clean screen with just the passage.</p>
+            </div>
+            <nav class="desk-tabs workspace-tabs" aria-label="Workspace views">
+              <a id="tab-studio" href="#panel-studio">Studio</a>
+              <a id="tab-mini" href="#panel-mini">Mini mic</a>
+              <a id="tab-audience" href="#panel-audience">Audience screen</a>
+            </nav>
+            <div class="desk-deck" id="gallery">
+              <figure id="panel-studio" class="desk-card" aria-labelledby="tab-studio">
+                <a class="desk-screen desk-studio" href="/readaloud/media/studio.webp" target="_blank" rel="noopener" aria-label="View the full-size Studio screenshot in a new tab"><img src="/readaloud/media/studio.webp" width="1512" height="900" alt="Studio with Ephesians 2:10 in Preview and Live, the scripture queue, transcript and chapter reader." loading="lazy"></a>
+                <figcaption><strong>Studio</strong><span>Search, queue and compare translations in one window.</span></figcaption>
+              </figure>
+              <figure id="panel-mini" class="desk-card" aria-labelledby="tab-mini">
+                <a class="desk-screen desk-mini" href="/readaloud/media/mini.webp" target="_blank" rel="noopener" aria-label="View the full-size mini mic screenshot in a new tab"><img src="/readaloud/media/mini.webp" width="258" height="286" alt="Expanded mini mic showing Preview, Send live, and previous and next verse controls." loading="lazy"></a>
+                <figcaption><strong>Mini mic</strong><span>Move through verses while your notes stay open.</span></figcaption>
+              </figure>
+              <figure id="panel-audience" class="desk-card" aria-labelledby="tab-audience">
+                <a class="desk-screen desk-audience" href="/readaloud/media/audience.webp" target="_blank" rel="noopener" aria-label="View the full-size audience screenshot in a new tab"><img src="/readaloud/media/audience.webp" width="1280" height="720" alt="Ephesians 2:10 in the World English Bible, projected over the Teton Range." loading="lazy"></a>
+                <figcaption><strong>Audience screen</strong><span>The congregation sees the passage on the selected display.</span></figcaption>
+              </figure>
+            </div>
+          </div>
         </div>
       </div>
+      <dialog class="desk-lightbox" aria-labelledby="desk-lightbox-title">
+        <div class="desk-lightbox-bar">
+          <strong id="desk-lightbox-title">Workspace screenshot</strong>
+          <button class="desk-size-button" type="button" aria-pressed="false" hidden>Actual size</button>
+          <button class="desk-close-button" type="button" aria-label="Close screenshot">Close <span aria-hidden="true">×</span></button>
+        </div>
+        <div class="desk-lightbox-view" role="region" aria-label="Screenshot" tabindex="-1"><img alt=""></div>
+      </dialog>
     </section>
 
-    <section id="questions" class="questions section-pad" aria-labelledby="faq-title">
-      <div class="wrap info-grid"><div class="reveal"><div class="eyebrow light-kicker"><i></i> Before Sunday</div><h2 id="faq-title">A few answers.</h2></div>
+    <section id="questions" class="questions section-pad" data-tone="dark" aria-labelledby="faq-title">
+      <div class="wrap info-grid"><div class="info-slot"><div class="info-aside"><div class="eyebrow light-kicker"><i></i> Before Sunday</div><h2 id="faq-title">Service setup.</h2>
+        <figure class="desk-diagram"><div class="desk-devices"><div class="desk-laptop"><img src="/readaloud/media/studio.webp" alt="" loading="lazy" width="1512" height="900"></div><div class="desk-display"><img src="/readaloud/media/audience.webp" alt="" loading="lazy" width="1280" height="720"></div></div><figcaption>One laptop for the operator. One screen for the room.</figcaption></figure>
+      </div></div>
         <div class="faq-list">
           <details open><summary>Does it work offline?<span aria-hidden="true"></span></summary><p>Speech recognition and installed Bibles run locally on Windows. ReadAloud includes public-domain options such as the World English Bible and Berean Standard Bible. Sermon audio stays on the computer.</p></details>
           <details><summary>Can the operator approve each verse?<span aria-hidden="true"></span></summary><p>Yes. Clear reading requests can go live automatically. In Audio &amp; screens, choose Preview for approval to send each passage yourself. Hold keeps the current reading on screen.</p></details>
@@ -116,7 +149,7 @@
       </div>
     </section>
     <section id="access" class="access" aria-labelledby="access-title">
-      <div class="wrap access-inner"><div><div class="eyebrow light-kicker"><span class="windows" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Windows 10 &amp; 11</div><h2 id="access-title">Bring it to <br>your media desk.</h2><p>Get in touch for Windows pilot access for your church.</p></div><a class="btn white" href="mailto:patrickselby256@gmail.com?subject=ReadAloud%20Windows%20pilot%20for%20my%20church">Request Windows access <span aria-hidden="true">↗</span></a></div>
+      <div class="wrap access-inner"><div><div class="eyebrow dark-kicker"><span class="windows" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Windows 10 &amp; 11</div><h2 id="access-title">Bring it to <br>your media desk.</h2><p>Request pilot access for your church.</p></div><a class="btn primary" href="mailto:patrickselby256@gmail.com?subject=ReadAloud%20Windows%20pilot%20for%20my%20church">Request Windows access <span aria-hidden="true">↗</span></a></div>
     </section>
   </main>
   <footer><div class="wrap footer"><a href="#main" class="brand" aria-label="ReadAloud home"><img src="/readaloud/media/readaloud.png" alt="" width="28" height="28">ReadAloud</a><div><span>Built by Patrick Selby</span><a href="https://patrickselby.vercel.app/">Portfolio <span aria-hidden="true">↗</span></a></div></div></footer>
@@ -124,7 +157,7 @@
     <div class="film-bar"><strong id="film-title">ReadAloud product film</strong><button id="close-film" type="button" aria-label="Close film">Close <span aria-hidden="true">×</span></button></div>
     <video id="product-film" controls playsinline preload="none" poster="/readaloud/media/readaloud-film-poster.webp" aria-label="A visual walkthrough of the ReadAloud scripture projection workflow"></video>
     <div class="film-controls" role="group" aria-label="Jump to a film chapter">
-      <button type="button" data-time="0">Replay</button>
+      <button type="button" data-time="0">Start of film</button>
       <button type="button" data-time="2.267">Spoken cue</button>
       <button type="button" data-time="5.367">Studio preview</button>
       <button type="button" data-time="8.067">Audience screen</button>
