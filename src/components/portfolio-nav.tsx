@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type 
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { SocialLinks } from "@/components/socials";
 import { usePortfolioMotion } from "@/components/portfolio-motion";
+import { profile } from "@/lib/content";
 import "@/app/portfolio-nav.css";
 
 const stops = [
@@ -170,7 +171,11 @@ export function PortfolioNav({ resume }: { resume: string }) {
       <a className="pf-skip" href="#top" onClick={event => go(event, "top")}>Skip to content</a>
       <header ref={header} className="pf-chrome" data-enhanced={enhanced || undefined} data-floating={chrome.floating || undefined} data-dark={chrome.headerDark || undefined} data-still={reduced || undefined}>
         <div className="pf-bar">
-          <a className="pf-brand" href="#top" onClick={event => go(event, "top")}>Patrick Selby</a>
+          <a className="pf-brand" href="#top" onClick={event => go(event, "top")}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={profile.avatar} width={32} height={32} alt="" />
+            {profile.name}
+          </a>
           <nav id="portfolio-nav" className="pf-primary" aria-label="Main navigation">
             {primary.map(stop => <a key={stop.id} href={"#" + stop.id} className={stop.id === "leadership" ? "pf-fallback-link" : undefined} aria-current={stops[chrome.active].id === stop.id ? "location" : undefined} onClick={event => go(event, stop.id)}>{stop.id === "leadership" ? "Leadership" : stop.label}</a>)}
           </nav>

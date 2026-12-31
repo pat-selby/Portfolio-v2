@@ -195,6 +195,8 @@ h2{font-size:clamp(42px,5.3vw,84px);line-height:1;font-weight:550;letter-spacing
 .footer{min-height:90px;display:flex;align-items:center;justify-content:space-between;gap:15px;color:white}
 .footer .brand{font-size:20px}.footer>div{display:flex;align-items:center;gap:22px;color:#c6cbd1;font-size:13px}
 .footer>div a{color:#fff}
+.footer .maker{display:inline-flex;align-items:center;gap:8px}
+.footer .maker img{flex:none;border-radius:50%}
 dialog{padding:0;background:#121619;border:1px solid #3a434d;border-radius:14px;width:min(900px,94vw);max-height:90svh;color:white;box-shadow:0 30px 100px #000a}
 dialog::backdrop{background:#080b0de8;backdrop-filter:blur(7px)}
 .film-bar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;gap:12px}

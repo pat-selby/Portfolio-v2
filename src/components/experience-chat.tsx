@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 import { usePinnedLayout } from "@/components/scroll-fx";
 import { useSectionPin } from "@/components/use-section-pin";
 
-const AVATAR = "/assets/about_avatar.webp";
 // How much page scroll each message gets, in viewport heights.
 const VH_PER_MESSAGE = 24;
 
@@ -39,7 +38,7 @@ function buildScript(roles: Role[]): Item[] {
 
 function Avatar() {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={AVATAR} alt="" className="size-8 shrink-0 rounded-full object-cover object-top" />;
+  return <img src={profile.avatar} alt="" width={32} height={32} className="size-8 shrink-0 rounded-full" />;
 }
 
 function Bubble({ from, children, time }: { from: "me" | "visitor"; children: ReactNode; time?: string }) {
@@ -156,7 +155,7 @@ function ChatHeader({ status }: { status: "online" | "typing" }) {
   return (
     <div className="flex items-center gap-3 border-b border-border bg-white/90 px-5 py-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={AVATAR} alt="Patrick Selby" className="size-10 rounded-full object-cover object-top" />
+      <img src={profile.avatar} alt="" width={40} height={40} className="size-10 rounded-full" />
       <div>
         <div className="font-semibold leading-tight">Patrick Selby</div>
         <div className={cn("text-xs transition-colors", status === "typing" ? "text-primary" : "text-emerald-800")}>

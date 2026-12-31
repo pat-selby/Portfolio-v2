@@ -10,6 +10,8 @@ export function portfolioLens(value: unknown): LensKey {
 
 export const profile = {
   name: "Patrick Selby",
+  avatar: "/assets/patrick-selby-profile.webp",
+  portrait: "/assets/about_avatar.webp?v=2",
   email: "patrickselby256@gmail.com",
   github: "https://github.com/pat-selby",
   linkedin: "https://www.linkedin.com/in/patrick-ennin-selby-sec",
