@@ -4,15 +4,19 @@
 
 export type LensKey = "general" | "cyber" | "swe";
 
+export function portfolioLens(value: unknown): LensKey {
+  return value === "cyber" || value === "swe" ? value : "general";
+}
+
 export const profile = {
   name: "Patrick Selby",
   email: "patrickselby256@gmail.com",
   github: "https://github.com/pat-selby",
-  linkedin: "https://www.linkedin.com/in/pat-selby",
+  linkedin: "https://www.linkedin.com/in/patrick-ennin-selby-sec",
   x: "https://x.com/selby_patrick05",
   instagram: "https://www.instagram.com/selbyte.pat/" as string | null,
   school: "Grambling State University",
-  degree: "B.S. Cybersecurity, Minor in Computer Information Systems",
+  degree: "B.S. in Computer Science, Minor in Cybersecurity",
   gpa: "3.88 / 4.00",
 };
 

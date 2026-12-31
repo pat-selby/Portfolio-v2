@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { CheckCheck } from "lucide-react";
 
 import { chat, profile, type Role } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { usePinnedLayout } from "@/components/scroll-fx";
+import { useSectionPin } from "@/components/use-section-pin";
 
 const AVATAR = "/assets/about_avatar.webp";
 // How much page scroll each message gets, in viewport heights.
@@ -52,7 +53,7 @@ function Bubble({ from, children, time }: { from: "me" | "visitor"; children: Re
     >
       {children}
       {time && (
-        <div className={cn("mt-1 flex items-center justify-end gap-1 text-[11px]", mine ? "text-muted-foreground" : "text-white/75")}>
+        <div className={cn("mt-1 flex items-center justify-end gap-1 text-[11px]", mine ? "text-muted-foreground" : "text-white")}>
           {time}
           {!mine && <CheckCheck className="size-3.5" />}
         </div>
@@ -127,7 +128,7 @@ function Message({ item, f }: { item: Item; f: number }) {
         <TypingDots />
       ) : item.kind === "role" ? (
         <motion.div
-          initial={{ x: -40, rotate: -3, opacity: 0 }}
+          initial={f === 1 ? false : { x: -40, rotate: -3, opacity: 0 }}
           animate={{ x: 0, rotate: 0, opacity: 1 }}
           transition={{ type: "spring", stiffness: 200, damping: 18 }}
         >
@@ -158,7 +159,7 @@ function ChatHeader({ status }: { status: "online" | "typing" }) {
       <img src={AVATAR} alt="Patrick Selby" className="size-10 rounded-full object-cover object-top" />
       <div>
         <div className="font-semibold leading-tight">Patrick Selby</div>
-        <div className={cn("text-xs transition-colors", status === "typing" ? "text-primary" : "text-emerald-600")}>
+        <div className={cn("text-xs transition-colors", status === "typing" ? "text-primary" : "text-emerald-800")}>
           {status === "typing" ? "typing…" : "online"}
         </div>
       </div>
@@ -179,7 +180,7 @@ const wallpaper = "bg-[radial-gradient(rgba(0,0,0,0.035)_1px,transparent_1px)] [
 export function ExperienceChat({ roles, header }: { roles: Role[]; header: ReactNode }) {
   const items = useMemo(() => buildScript(roles), [roles]);
   const animate = usePinnedLayout();
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const { slot: sectionRef, pin: stageRef } = useSectionPin("chapter", animate);
   const [t, setT] = useState(0);
 
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
@@ -216,25 +217,23 @@ export function ExperienceChat({ roles, header }: { roles: Role[]; header: React
 
   return (
     <div ref={sectionRef} className="relative" style={{ height: `${items.length * VH_PER_MESSAGE + 100}vh` }}>
-      <div className="sticky top-14 mx-auto grid h-[calc(100dvh-3.5rem)] max-w-6xl gap-10 px-5 pt-6 pb-20 lg:pb-6 lg:grid-cols-[300px_1fr]">
-        <div className="hidden self-center lg:block">
-          {header}
-          {/* How far through the conversation you are. */}
-          <div className="mt-8 h-1 w-40 overflow-hidden rounded-full bg-black/5">
-            <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(t / items.length, 1) * 100}%` }} />
+      <div ref={stageRef} className="experience-stage">
+        <div className="mx-auto grid h-full max-w-6xl gap-10 px-5 py-6 lg:grid-cols-[300px_1fr]">
+          <div className="hidden self-center lg:block">
+            {header}
+            <p className="mt-2 text-xs text-muted-foreground">
+              Message {Math.min(current + 1, items.length)} of {items.length}
+            </p>
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Message {Math.min(current + 1, items.length)} of {items.length}
-          </p>
-        </div>
-        <div className={cn(frame, "mx-auto h-full w-full max-w-[560px]")}>
-          <ChatHeader status={status} />
-          {/* Newest message sits at the bottom; older ones drift up and out, like a real chat. */}
-          <div className={cn("flex min-h-0 flex-1 flex-col justify-end gap-3 overflow-hidden px-4 py-5", wallpaper)}>
-            {/* One keyed list, so a delivered message never remounts and replays its entrance. */}
-            {items.slice(0, done + 1).map((it, i) => (
-              <Message key={i} item={it} f={i < current ? 1 : f} />
-            ))}
+          <div className={cn(frame, "mx-auto h-full w-full max-w-[560px]")}>
+            <ChatHeader status={status} />
+            {/* Newest message sits at the bottom; older ones drift up and out, like a real chat. */}
+            <div className={cn("flex min-h-0 flex-1 flex-col justify-end gap-3 overflow-hidden px-4 py-5", wallpaper)}>
+              {/* One keyed list, so a delivered message never remounts and replays its entrance. */}
+              {items.slice(0, done + 1).map((it, i) => (
+                <Message key={i} item={it} f={i < current ? 1 : f} />
+              ))}
+            </div>
           </div>
         </div>
       </div>

@@ -1,50 +1,26 @@
 "use client";
 
 import {
-  createContext,
-  useContext,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
   type PointerEvent,
   type ReactNode,
 } from "react";
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from "motion/react";
-import { ReactLenis } from "lenis/react";
-
+import { motion, useMotionTemplate, useMotionValue, useSpring } from "motion/react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { usePortfolioMotion } from "@/components/portfolio-motion";
+import "@/app/portfolio-work.css";
 
-// Shared sideways progress (0 to 1) of the pinned track, so each card can
-// react to where it sits in the tour.
-const TrackContext = createContext<{ progress: MotionValue<number>; count: number } | null>(null);
-
-// useLayoutEffect warns during SSR; this page prerenders, so fall back there.
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
-/** Lenis smooth scrolling for the whole page (skipped for reduced motion). */
-export function SmoothScroll({ children }: { children: ReactNode }) {
-  const reduce = useReducedMotion();
-  if (reduce) return <>{children}</>;
-  return (
-    <ReactLenis root options={{ lerp: 0.1, smoothWheel: true }}>
-      {children}
-    </ReactLenis>
-  );
-}
-
-/** Pinned scenes need a roomy viewport and a precise pointing device. */
+/** The experience conversation becomes a normal list on touchscreens and short screens. */
 export function usePinnedLayout() {
-  const reduce = useReducedMotion();
+  const { reduced } = usePortfolioMotion();
   const [wide, setWide] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px) and (min-height: 720px) and (hover: hover) and (pointer: fine)");
@@ -53,133 +29,210 @@ export function usePinnedLayout() {
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
-  return wide && !reduce;
+  return wide && !reduced;
 }
 
-/**
- * Pins its track to the viewport and turns vertical scrolling into sideways
- * movement. The section is exactly as tall as the sideways travel plus one
- * screen, so the track ends where the pin releases. On phones (or with reduced
- * motion) it becomes a plain swipeable row with snap points.
- */
 export function HorizontalScroll({
-  header,
-  children,
-  count,
-  className,
+  header, children, count, className,
 }: {
   header: ReactNode;
   children: ReactNode;
   count: number;
   className?: string;
 }) {
-  const pinned = usePinnedLayout();
+  const { reduced } = usePortfolioMotion();
+  const galleryId = useId();
   const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const [travel, setTravel] = useState(0);
+  const selectRef = useRef<((index: number) => void) | null>(null);
+  const restoreRef = useRef<number | null>(null);
+  const [current, setCurrent] = useState(0);
 
   useIsoLayoutEffect(() => {
-    const track = trackRef.current;
-    if (!pinned || !track) return;
-    const measure = () => setTravel(Math.max(track.scrollWidth - window.innerWidth, 0));
+    const section = sectionRef.current!;
+    const stage = stageRef.current!;
+    const content = contentRef.current!;
+    const rail = railRef.current!;
+    const track = trackRef.current!;
+    const cards = Array.from(track.children) as HTMLElement[];
+    if (!cards.length) return;
+    const chrome = document.querySelector("header");
+    const desktop = matchMedia("(min-width: 1000px) and (min-height: 561px) and (hover: hover) and (pointer: fine)");
+    let pinned = false;
+    let offsets: number[] = [];
+    let travel = 0;
+    let fanDistance = 0;
+    let range = 0;
+    let frame = 0;
+    let lastIndex = -1;
+    let disposed = false;
+    section.dataset.enhanced = "";
+    const chromeBottom = () => Math.max(0, chrome?.getBoundingClientRect().bottom ?? 0);
+
+    function activeCard() {
+      const x = rail.scrollLeft;
+      let nearest = 0;
+      for (let i = 1; i < offsets.length; i++) {
+        if (Math.abs(offsets[i] - x) < Math.abs(offsets[nearest] - x)) nearest = i;
+      }
+      if (lastIndex !== nearest) {
+        lastIndex = nearest;
+        setCurrent(nearest);
+      }
+    }
+    function paint() {
+      frame = 0;
+      if (!pinned) return;
+      const top = chromeBottom();
+      const local = top - section.getBoundingClientRect().top;
+      const pin = local < 0 ? "before" : local >= range ? "after" : "fixed";
+      if (section.dataset.pin !== pin) section.dataset.pin = pin;
+      stage.style.setProperty("--work-top", top + "px");
+      const unfold = clamp((local / fanDistance - .20) / .80, 0, 1);
+      const fold = 1 - unfold * unfold * (3 - 2 * unfold);
+      track.style.setProperty("--fold", fold.toFixed(4));
+      rail.scrollLeft = clamp((local - fanDistance) / .78, 0, travel);
+      activeCard();
+    }
+    function schedule() {
+      if (pinned && !frame) frame = requestAnimationFrame(paint);
+    }
+    function measure() {
+      if (disposed) return;
+      const first = cards[0];
+      travel = Math.max(0, rail.scrollWidth - rail.clientWidth);
+      offsets = cards.map(card => clamp(card.offsetLeft + card.offsetWidth / 2 - rail.clientWidth / 2, 0, travel));
+      cards.forEach((card, i) => {
+        const depth = Math.min(i, 3);
+        card.style.setProperty("--stack-x", (first.offsetLeft - card.offsetLeft + depth * 32) + "px");
+        card.style.setProperty("--stack-y", (depth * 3) + "px");
+        card.style.setProperty("--stack-angle", [-1.5, 1.8, 3.6, 5.3][depth] + "deg");
+        card.style.setProperty("--stack-shrink", String(depth * .028));
+        card.style.setProperty("--stack-layer", String(cards.length - i));
+      });
+      const available = innerHeight - Math.max(chromeBottom(), 76);
+      pinned = desktop.matches && !reduced && travel > 1 && content.offsetHeight <= available;
+      section.toggleAttribute("data-scrub", pinned);
+      if (pinned) {
+        stage.style.setProperty("--work-room", available + "px");
+        fanDistance = Math.min(340, innerHeight * .38);
+        range = fanDistance + travel * .78 + Math.min(100, innerHeight * .1);
+        section.style.height = (available + range) + "px";
+        paint();
+      } else {
+        section.style.removeProperty("height");
+        delete section.dataset.pin;
+        activeCard();
+      }
+    }
+    function select(index: number, instant = false) {
+      const target = clamp(index, 0, cards.length - 1);
+      if (pinned) {
+        const start = scrollY + section.getBoundingClientRect().top - chromeBottom();
+        // Use the same distance as the vertical scrub so wheel and keyboard stay in sync.
+        window.scrollTo({ top: start + fanDistance + offsets[target] * .78, behavior: "instant" });
+        paint();
+      } else {
+        rail.scrollTo({ left: offsets[target], behavior: reduced || instant ? "instant" : "smooth" });
+      }
+    }
+    selectRef.current = select;
+    function keydown(event: KeyboardEvent) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.target instanceof HTMLVideoElement) return;
+      const next = { ArrowLeft: lastIndex - 1, ArrowRight: lastIndex + 1, Home: 0, End: cards.length - 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      select(next, true);
+      if (event.target !== rail) {
+        const destination = cards[clamp(next, 0, cards.length - 1)];
+        (destination.querySelector<HTMLElement>("a[href]") ?? rail).focus({ preventScroll: true });
+      }
+    }
+    function focusCard(event: FocusEvent) {
+      const target = event.target as HTMLElement;
+      const index = cards.findIndex(card => card.contains(target));
+      if (index < 0) return;
+      if (index !== lastIndex || (pinned && Math.abs(rail.scrollLeft - offsets[index]) > 2)) select(index, true);
+    }
+    function horizontalWheel(event: WheelEvent) {
+      if (!pinned || event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      window.scrollBy({ top: event.deltaX * .78, behavior: "instant" });
+    }
+
     measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(track);
+    if (restoreRef.current !== null) {
+      if (!pinned) window.scrollBy({ top: section.getBoundingClientRect().top - chromeBottom(), behavior: "instant" });
+      select(restoreRef.current, true);
+      restoreRef.current = null;
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    observer.observe(track);
+    const onRailScroll = () => { if (!pinned) activeCard(); };
     window.addEventListener("resize", measure);
+    window.addEventListener("scroll", schedule, { passive: true });
+    desktop.addEventListener("change", measure);
+    rail.addEventListener("keydown", keydown);
+    rail.addEventListener("focusin", focusCard);
+    rail.addEventListener("wheel", horizontalWheel, { passive: false });
+    rail.addEventListener("scroll", onRailScroll, { passive: true });
+    document.fonts.ready.then(measure);
     return () => {
-      ro.disconnect();
+      disposed = true;
+      const bounds = section.getBoundingClientRect();
+      if (bounds.top <= chromeBottom() + 8 && bounds.bottom > chromeBottom() + 120) {
+        restoreRef.current = Math.max(lastIndex, 0);
+      }
+      observer.disconnect();
       window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", schedule);
+      desktop.removeEventListener("change", measure);
+      rail.removeEventListener("keydown", keydown);
+      rail.removeEventListener("focusin", focusCard);
+      rail.removeEventListener("wheel", horizontalWheel);
+      rail.removeEventListener("scroll", onRailScroll);
+      cancelAnimationFrame(frame);
+      selectRef.current = null;
+      section.style.removeProperty("height");
+      delete section.dataset.pin;
+      delete section.dataset.scrub;
+      delete section.dataset.enhanced;
     };
-  }, [pinned, children]);
-
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
-  const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
-  const x = useTransform(smooth, [0, 1], [0, -travel]);
-
-  if (!pinned) {
-    return (
-      <section ref={sectionRef} className={cn("py-20", className)}>
-        <div className="mx-auto max-w-6xl px-5">{header}</div>
-        <div role="region" aria-label="Project cards" tabIndex={0} className="mt-10 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {children}
-        </div>
-        <p className="px-5 text-sm text-muted-foreground">Swipe sideways for more.</p>
-      </section>
-    );
-  }
+  }, [count, reduced]);
 
   return (
-    <section ref={sectionRef} className={cn("relative", className)} style={{ height: `calc(100dvh + ${travel}px)` }}>
-      <div className="sticky top-0 flex h-dvh flex-col justify-start overflow-hidden pt-20 pb-6 [@media(max-height:760px)]:pt-16">
-        <div className="mx-auto w-full max-w-6xl px-5">{header}</div>
-        <TrackContext.Provider value={{ progress: smooth, count }}>
-        <motion.div ref={trackRef} style={{ x }} className="mt-6 flex w-max items-center gap-6 [@media(max-height:760px)]:mt-4 [perspective:1400px] pr-[8vw] pl-[max(20px,calc((100vw-72rem)/2+20px))]">
-          {children}
-        </motion.div>
-        </TrackContext.Provider>
-        {/* Progress rail: how far through the sideways tour you are. */}
-        <div className="mx-auto mt-auto h-1 w-full max-w-6xl px-5">
-          <div className="h-full overflow-hidden rounded-full bg-black/5">
-            <motion.div style={{ scaleX: smooth }} className="h-full origin-left rounded-full bg-primary" />
+    <section ref={sectionRef} className={cn("work-gallery", className)} aria-label="Selected work">
+      <div className="work-stage" ref={stageRef}>
+        <div className="work-stage-content" ref={contentRef}>
+          <div className="work-heading">{header}</div>
+          <div ref={railRef} id={galleryId} className="work-rail" role="region" aria-label="Project cards" tabIndex={0}>
+            <div ref={trackRef} className="work-track">{children}</div>
           </div>
+          {count > 1 && (
+            <div className="work-controls" role="group" aria-label="Project navigation">
+              <button type="button" aria-label="Previous project" aria-controls={galleryId}
+                aria-disabled={current === 0} onClick={() => current > 0 && selectRef.current?.(current - 1)}>
+                <ChevronLeft aria-hidden="true" />
+              </button>
+              <output aria-live="off"><span className="sr-only">Project </span>{current + 1}<span aria-hidden="true"> / </span><span className="sr-only"> of </span>{count}</output>
+              <button type="button" aria-label="Next project" aria-controls={galleryId}
+                aria-disabled={current === count - 1} onClick={() => current < count - 1 && selectRef.current?.(current + 1)}>
+                <ChevronRight aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </section>
   );
 }
 
-/** Endless sideways ticker. Pauses on hover; still for reduced motion. */
-export function Marquee({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={cn("group relative overflow-hidden", className)}>
-      <div className="flex w-max animate-[marquee_38s_linear_infinite] gap-0 group-hover:[animation-play-state:paused] motion-reduce:animate-none">
-        <div className="flex shrink-0">{children}</div>
-        <div className="flex shrink-0" aria-hidden="true">
-          {children}
-        </div>
-      </div>
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-white to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-white to-transparent" />
-    </div>
-  );
-}
-
-/** Scales its child up from 88% as it scrolls into view, like a product reveal. */
-export function ZoomIn({ children, className }: { children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
-  const scale = useTransform(scrollYProgress, [0, 1], [0.88, 1]);
-  const radius = useTransform(scrollYProgress, [0, 1], [48, 28]);
-  return (
-    <motion.div ref={ref} style={{ scale, borderRadius: radius }} className={cn("overflow-hidden", className)}>
-      {children}
-    </motion.div>
-  );
-}
-
-/**
- * Carousel drift: inside a pinned track, a card turns toward the viewer and
- * grows as it reaches the middle of the tour, then turns away as it leaves.
- * Outside a pinned track it renders as-is.
- */
 export function DriftCard({ index, children, className }: { index: number; children: ReactNode; className?: string }) {
-  const ctx = useContext(TrackContext);
-  const fallback = useMotionValue(0);
-  const progress = ctx?.progress ?? fallback;
-  const center = ctx && ctx.count > 1 ? index / (ctx.count - 1) : 0;
-  const spread = ctx && ctx.count > 1 ? 1 / (ctx.count - 1) : 1;
-  const d = useTransform(progress, (p) => (ctx ? Math.max(-1.5, Math.min(1.5, (p - center) / spread)) : 0));
-  const rotateY = useTransform(d, [-1.5, 0, 1.5], [-28, 0, 28]);
-  const scale = useTransform(d, [-1.5, 0, 1.5], [0.86, 1, 0.86]);
-  const y = useTransform(d, [-1.5, 0, 1.5], [36, 0, 36]);
-  const shade = useTransform(d, [-1.5, 0, 1.5], [0.18, 0, 0.18]);
-  return (
-    <motion.div style={{ rotateY, scale, y }} className={cn("relative [transform-style:preserve-3d]", className)}>
-      {children}
-      {/* Cards away from the middle dim slightly, like they are turning out of the light. */}
-      <motion.div style={{ opacity: shade }} className="pointer-events-none absolute inset-0 rounded-[28px] bg-[#1d1d1f]" />
-    </motion.div>
-  );
+  return <div className={cn("work-card", className)} data-project-index={index}>{children}</div>;
 }
 
 /**
@@ -188,7 +241,7 @@ export function DriftCard({ index, children, className }: { index: number; child
  * get a plain card.
  */
 export function TiltCard({ children, className }: { children: ReactNode; className?: string }) {
-  const reduce = useReducedMotion();
+  const { reduced } = usePortfolioMotion();
   const rx = useSpring(0, { stiffness: 180, damping: 18 });
   const ry = useSpring(0, { stiffness: 180, damping: 18 });
   const mx = useMotionValue(50);
@@ -196,7 +249,7 @@ export function TiltCard({ children, className }: { children: ReactNode; classNa
   const glow = useMotionTemplate`radial-gradient(420px circle at ${mx}% ${my}%, rgba(0,113,227,0.14), transparent 60%)`;
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (reduce || e.pointerType !== "mouse") return;
+    if (reduced || e.pointerType !== "mouse") return;
     const r = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - r.left) / r.width;
     const py = (e.clientY - r.top) / r.height;
@@ -214,7 +267,7 @@ export function TiltCard({ children, className }: { children: ReactNode; classNa
     <motion.div
       onPointerMove={onMove}
       onPointerLeave={onLeave}
-      style={{ rotateX: rx, rotateY: ry }}
+      style={reduced ? undefined : { rotateX: rx, rotateY: ry }}
       className={cn("group/tilt relative h-full [transform-style:preserve-3d]", className)}
     >
       {children}
@@ -222,21 +275,6 @@ export function TiltCard({ children, className }: { children: ReactNode; classNa
         style={{ background: glow }}
         className="pointer-events-none absolute inset-0 rounded-[28px] opacity-0 transition-opacity duration-300 group-hover/tilt:opacity-100"
       />
-    </motion.div>
-  );
-}
-
-/** Slides a block in from the left or right as it enters the viewport. */
-export function FlyIn({ from, children, className }: { from: "left" | "right"; children: ReactNode; className?: string }) {
-  return (
-    <motion.div
-      className={className}
-      initial={{ x: from === "left" ? -80 : 80, rotate: from === "left" ? -2 : 2 }}
-      whileInView={{ x: 0, rotate: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ type: "spring", stiffness: 90, damping: 18 }}
-    >
-      {children}
     </motion.div>
   );
 }
